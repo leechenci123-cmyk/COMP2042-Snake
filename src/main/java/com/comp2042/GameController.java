@@ -164,8 +164,13 @@ public class GameController {
             animation.setRate(game.getSpeed() + tempCoin.getSpeedBonus());
         } else if (coin.getClass().equals(SilverCoin.class)){
             Random rnd = new Random();
+
+            int oldNum =obstacle.getObstacles().size(); //record old obstacle number
+
             obstacle.newObstacles(snek, coin, rnd.nextInt(game.getWidth() * game.getHeight()/ 20) +3);
-            game.decMaxScore(obstacle.getObstacles().size());
+            int newNum = obstacle.getObstacles().size();//record new obstracle number
+
+            game.decMaxScore(newNum - oldNum);
         } else if (coin.getClass().equals(BlueCoin.class)) {
             snek.ignoreBorders(true);
         }
