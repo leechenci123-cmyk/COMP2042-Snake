@@ -46,8 +46,8 @@ public class Game {
     }
 
     public void decMaxScore(int num) {
-        this.maxScore -= (num - 1);
-    }
+        this.maxScore -= (num);
+    }//directly use new obstacle number
 
     public int getWidth() {
         return width;
