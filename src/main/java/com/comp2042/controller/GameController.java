@@ -1,5 +1,7 @@
-package com.comp2042;
+package com.comp2042.controller;
 
+import com.comp2042.model.*;
+import com.comp2042.view.GameView;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;

@@ -1,4 +1,4 @@
-package com.comp2042;
+package com.comp2042.model;
 
 import javafx.application.Platform;
 import org.junit.jupiter.api.BeforeAll;
