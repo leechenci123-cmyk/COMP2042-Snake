@@ -1,17 +1,21 @@
-package com.comp2042;
+package com.comp2042.view;
 
+import com.comp2042.model.Obstacle;
+import com.comp2042.model.Snake;
+import com.comp2042.controller.MainMenuController;
+import com.comp2042.model.Coin;
+import com.comp2042.model.Game;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
-import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
-
+import com.comp2042.model.Direction;
 import java.awt.*;
 
 public class GameView {
@@ -159,14 +163,14 @@ public class GameView {
         gc.drawImage(rotatedImage, (point.x * game.getMultiplier()) * fullScale, (point.y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale , game.getMultiplier() * fullScale );
     }
 
-    public void turnDir(Snake snek, KeyCode lastKey, KeyCode key) {
-        if ((lastKey == KeyCode.LEFT && key == KeyCode.UP) || (lastKey == KeyCode.DOWN && key == KeyCode.RIGHT)) {
+    public void turnDir(Snake snek, Direction lastDir, Direction currentDir) {
+        if ((lastDir == Direction.LEFT && currentDir == Direction.UP) || (lastDir == Direction.DOWN && currentDir == Direction.RIGHT)) {
             turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 2;
-        } else if ((lastKey == KeyCode.LEFT && key == KeyCode.DOWN) || (lastKey == KeyCode.UP && key == KeyCode.RIGHT)) {
+        } else if ((lastDir == Direction.LEFT && currentDir == Direction.DOWN) || (lastDir == Direction.UP && currentDir == Direction.RIGHT)) {
             turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 3;
-        } else if ((lastKey == KeyCode.RIGHT && key == KeyCode.UP) || (lastKey == KeyCode.DOWN && key == KeyCode.LEFT)) {
+        } else if ((lastDir == Direction.RIGHT && currentDir == Direction.UP) || (lastDir == Direction.DOWN && currentDir == Direction.LEFT)) {
             turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 1;
-        } else if ((lastKey == KeyCode.UP && key == KeyCode.LEFT) || (lastKey == KeyCode.RIGHT && key == KeyCode.DOWN)) {
+        } else if ((lastDir == Direction.UP && currentDir == Direction.LEFT) || (lastDir == Direction.RIGHT && currentDir == Direction.DOWN)) {
             turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 4;
         } else {
             turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 0;

@@ -1,5 +1,9 @@
-package com.comp2042;
+package com.comp2042.controller;
 
+import com.comp2042.Main;
+import com.comp2042.model.*;
+import com.comp2042.view.GameView;
+import com.comp2042.view.ViewManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
