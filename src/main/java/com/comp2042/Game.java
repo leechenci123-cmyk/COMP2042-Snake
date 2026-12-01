@@ -3,6 +3,13 @@ package com.comp2042;
 import javafx.scene.paint.Color;
 
 public class Game {
+    private static final double NORMAL_SPEED = 8.5;
+    private static final double HARD_SPEED = 13.0;
+    private static final int INITIAL_SNAKE_LENGTH = 2;
+    private static final int LARGE_BOARD_THRESHOLD = 50;
+    private static final double SMALL_CELL_SIZE = 10.0;
+    private static final double DEFAULT_CELL_SIZE = 20.0;
+
     private Color color = Color.web("feffe4");
     private int width;
     private int height;
@@ -16,24 +23,23 @@ public class Game {
 
     public Game(int x, int y, boolean powerUp, char difficulty) {
         if (difficulty == 'E') {
-            speed = 8.5;
+            speed = NORMAL_SPEED;
             noBorder = true;
         } else if (difficulty == 'N') {
-            speed = 8.5;
+            speed = NORMAL_SPEED;
             noBorder = false;
         } else if (difficulty == 'H') {
-            speed = 13;
+            speed = HARD_SPEED;
             noBorder = false;
         }
         this.powerUp = powerUp;
         width = x;
         height = y;
-        maxScore = x * y - 2;
-        this.powerUp = powerUp;
-        if (height > 50) {
-            multiplier = 10;
+        maxScore = x * y - INITIAL_SNAKE_LENGTH;
+        if (height > LARGE_BOARD_THRESHOLD) {
+            multiplier = SMALL_CELL_SIZE;
         } else {
-            multiplier = 20;
+            multiplier = DEFAULT_CELL_SIZE;
         }
     }
 
@@ -60,7 +66,7 @@ public class Game {
     public void resetScore() {
         score = 0;
         scorePoints = 0;
-        maxScore = width * height -2;
+        maxScore = width * height - INITIAL_SNAKE_LENGTH;
     }
 
     public Color getColor() {
