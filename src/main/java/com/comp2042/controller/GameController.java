@@ -9,6 +9,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import com.comp2042.model.Direction;
 
 import java.util.Random;
 
@@ -20,8 +21,8 @@ public class GameController {
     private Stage stage;
     private Obstacle obstacle;
 
-    private KeyCode key = KeyCode.LEFT;
-    private KeyCode lastKey = KeyCode.LEFT;
+    private Direction currentDirection = Direction.LEFT;
+    private Direction lastDirection = Direction.LEFT;
     private boolean keyPressed = false;
 
     public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
@@ -41,15 +42,7 @@ public class GameController {
             return;
         } else {
 
-            if (key.equals(KeyCode.LEFT)) {
-                snek.move('L');
-            } else if (key.equals(KeyCode.RIGHT)) {
-                snek.move('R');
-            } else if (key.equals(KeyCode.UP)) {
-                snek.move('U');
-            } else if (key.equals(KeyCode.DOWN)) {
-                snek.move('D');
-            }
+            snek.move(currentDirection);
 
             if (!snek.getDead() && snek.ateCoin(coin)) {
                 powerCoin();
@@ -74,13 +67,16 @@ public class GameController {
     }));
 
     public void handle(KeyEvent event) {
-        if (event.getCode().isArrowKey()) animation.play();
 
-        if (valKey(event.getCode()) && !keyPressed) {
-            lastKey = key;
-            key = event.getCode();
-            keyPressed = true;
-            gameView.turnDir(snek, lastKey, key);
+        Direction requestedDirection = mapKeyToDirection(event.getCode());
+        if (requestedDirection != null) {
+            animation.play();
+            if (!keyPressed && !currentDirection.isOpposite(requestedDirection)) {
+                lastDirection = currentDirection;
+                currentDirection = requestedDirection;
+                keyPressed = true;
+                gameView.turnDir(snek, lastDirection, currentDirection);
+            }
         }
 
         if (event.getCode().equals(KeyCode.P)) {
@@ -114,15 +110,14 @@ public class GameController {
         }
     }
 
-    private boolean valKey(KeyCode key) {
-        if (!key.isArrowKey()) return false;
-        else {
-            if (key.equals(KeyCode.LEFT)) if (!this.key.equals(KeyCode.RIGHT)) return true;
-            if (key.equals(KeyCode.RIGHT)) if (!this.key.equals(KeyCode.LEFT)) return true;
-            if (key.equals(KeyCode.DOWN)) if (!this.key.equals(KeyCode.UP)) return true;
-            if (key.equals(KeyCode.UP)) return !this.key.equals(KeyCode.DOWN);
-            return false;
-        }
+    private Direction mapKeyToDirection(KeyCode code) {
+        return switch (code) {
+            case UP -> Direction.UP;
+            case DOWN -> Direction.DOWN;
+            case LEFT -> Direction.LEFT;
+            case RIGHT -> Direction.RIGHT;
+            default -> null;
+        };
     }
 
     private void reset() {
@@ -134,8 +129,8 @@ public class GameController {
         coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
 
         animation.setRate(game.getSpeed());
-        key = KeyCode.LEFT;
-        lastKey = KeyCode.LEFT;
+        currentDirection = Direction.LEFT;
+        lastDirection = Direction.LEFT;
         keyPressed = false;
         game.resetScore();
         obstacle.reset();
