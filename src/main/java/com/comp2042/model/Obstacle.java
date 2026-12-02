@@ -32,11 +32,6 @@ public class Obstacle {
         }
     }
 
-    /**
-     * Adds predefined obstacle coordinates that lie inside the board and are not already present.
-     *
-     * @param points fixed obstacle coordinates to place on the board
-     */
     public void addFixedObstacles(List<Point> points) {
         for (Point p : points) {
             if (p.x >= 0 && p.x < x && p.y >= 0 && p.y < y && !obstacles.contains(p)) {

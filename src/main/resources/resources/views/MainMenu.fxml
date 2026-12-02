@@ -10,7 +10,10 @@
         <URL value="@styling.css" />
     </stylesheets>
     <children>
-        <Label id="title" alignment="CENTER" contentDisplay="CENTER" layoutY="110.0" prefHeight="35.0" prefWidth="550.0" text="Snake Game" textAlignment="CENTER" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-        <Button fx:id="btn_start" layoutY="180.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
+        <Label id="title" alignment="CENTER" contentDisplay="CENTER" layoutY="55.0" prefHeight="35.0" prefWidth="550.0" text="Snake Game" textAlignment="CENTER" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <Button fx:id="btn_level1" layoutX="150.0" layoutY="130.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#selectLevel1" prefHeight="40.0" prefWidth="115.0" styleClass="levelBtnSelected" text="Level 1" textFill="WHITE" />
+        <Button fx:id="btn_level2" layoutX="285.0" layoutY="130.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#selectLevel2" prefHeight="40.0" prefWidth="115.0" text="Level 2" textFill="WHITE" />
+        <Label fx:id="lbl_selectedLevel" alignment="CENTER" layoutY="182.0" prefWidth="550.0" styleClass="menuHintLabel" text="Selected: Level 1 (Classic - 50 pts)" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <Button fx:id="btn_start" layoutY="225.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
     </children>
 </AnchorPane>
