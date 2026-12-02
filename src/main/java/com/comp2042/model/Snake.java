@@ -89,6 +89,18 @@ public class Snake {
         return new ArrayList<>(body);
     }
 
+    public int getLength() {
+        return body.size() + 1;
+    }
+
+    public boolean shrinkTail() {
+        if (body.size() <= 1) {
+            return false;
+        }
+        body.remove(0);
+        return true;
+    }
+
     public Point getHead() {
         return new Point(head);
     }

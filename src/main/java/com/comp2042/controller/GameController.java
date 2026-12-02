@@ -24,6 +24,8 @@ public class GameController {
     private final LevelManager levelManager;
     private final CoinFactory coinFactory = new CoinFactory();
     private final PlayerMovementStrategy movementStrategy = new PlayerMovementStrategy();
+    private final SpeedBoost speedBoost = new SpeedBoost();
+    private double coinSpeedBonus = 0;
     private boolean gameWon = false;
 
     public GameController(Snake snek, List<Coin> coins, Game game, GameView gameView,
@@ -37,7 +39,7 @@ public class GameController {
         this.stage = stage;
 
         animation.setCycleCount(Animation.INDEFINITE);
-        animation.setRate(getEffectiveBaseSpeed());
+        updateAnimationRate();
 
         gameView.setOnRestart(this::reset);
         gameView.setOnMainMenu(this::returnToMainMenu);
@@ -48,6 +50,11 @@ public class GameController {
     private void onTick() {
         if (snek.getDead() || gameWon) {
             return;
+        }
+
+        if (speedBoost.update()) {
+            updateAnimationRate();
+            gameView.setBoostVisible(false);
         }
 
         Direction nextDirection = movementStrategy.nextDirection(snek, coins, obstacle, game);
@@ -68,6 +75,7 @@ public class GameController {
 
                 if (game.gameWon() || levelManager.isFinalLevelWon(game.getScorePoints())) {
                     gameWon = true;
+                    clearBoostState();
                     animation.stop();
                     gameView.drawGrid(coins, snek, obstacle);
                     gameView.showGameWon();
@@ -85,6 +93,7 @@ public class GameController {
         }
 
         if (snek.getDead()) {
+            clearBoostState();
             animation.stop();
             gameView.showGameOver();
         }
@@ -99,6 +108,17 @@ public class GameController {
             animation.play();
             if (movementStrategy.requestDirection(requestedDirection)) {
                 gameView.turnDir(snek, movementStrategy.getLastDirection(), movementStrategy.getCurrentDirection());
+            }
+        }
+
+        if (event.getCode().equals(KeyCode.SPACE)
+                && !snek.getDead()
+                && !gameWon
+                && animation.getStatus() == Animation.Status.RUNNING) {
+            if (speedBoost.tryActivate(snek)) {
+                updateAnimationRate();
+                gameView.setBoostVisible(true);
+                gameView.drawGrid(coins, snek, obstacle);
             }
         }
 
@@ -141,10 +161,22 @@ public class GameController {
         return game.getSpeed() * levelManager.getCurrentLevel().getSpeedMultiplier();
     }
 
+    private void updateAnimationRate() {
+        double effectiveRate = (getEffectiveBaseSpeed() + coinSpeedBonus) * speedBoost.getSpeedMultiplier();
+        animation.setRate(effectiveRate);
+    }
+
+    private void clearBoostState() {
+        speedBoost.reset();
+        coinSpeedBonus = 0;
+        gameView.setBoostVisible(false);
+    }
+
     private void advanceToNextLevel() {
         animation.jumpTo(Duration.ZERO);
         animation.stop();
 
+        clearBoostState();
         levelManager.advanceToNextLevel();
         obstacle.reset();
         obstacle.addFixedObstacles(levelManager.getCurrentLevel().getFixedObstacles());
@@ -155,7 +187,7 @@ public class GameController {
 
         movementStrategy.reset();
         gameView.clearTurnArray();
-        animation.setRate(getEffectiveBaseSpeed());
+        updateAnimationRate();
 
         gameView.updateScoreLabel();
         gameView.drawGrid(coins, snek, obstacle);
@@ -167,6 +199,7 @@ public class GameController {
         animation.stop();
 
         gameWon = false;
+        clearBoostState();
         levelManager.resetToStartingLevel();
         game.resetScore();
         obstacle.reset();
@@ -177,7 +210,7 @@ public class GameController {
         coins = new ArrayList<>();
         coins.add(new Coin(game.getWidth(), game.getHeight(), snek, obstacle));
 
-        animation.setRate(getEffectiveBaseSpeed());
+        updateAnimationRate();
         movementStrategy.reset();
         gameView.clearTurnArray();
         gameView.hideEndGameOverlay();
@@ -195,7 +228,8 @@ public class GameController {
     private void powerCoin(Coin eatenCoin) {
         snek.ignoreBorders(false);
         eatenCoin.applyEffect(game, snek, obstacle);
-        animation.setRate(getEffectiveBaseSpeed() + eatenCoin.getSpeedBonus());
+        coinSpeedBonus = eatenCoin.getSpeedBonus();
+        updateAnimationRate();
     }
 
     private void spawnNewCoin() {

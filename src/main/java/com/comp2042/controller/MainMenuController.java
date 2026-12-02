@@ -92,11 +92,13 @@ public class MainMenuController {
         gamePane.getChildren().addAll(
                 gameView.getGridCanvas(),
                 gameView.getScoreLabel(),
+                gameView.getBoostLabel(),
                 gameView.getLevelBannerLabel(),
                 gameView.getEndGameOverlay()
         );
         gamePane.setPadding(new Insets(20));
         StackPane.setAlignment(gameView.getScoreLabel(), Pos.BOTTOM_CENTER);
+        StackPane.setAlignment(gameView.getBoostLabel(), Pos.TOP_CENTER);
         StackPane.setAlignment(gameView.getLevelBannerLabel(), Pos.CENTER);
         StackPane.setAlignment(gameView.getEndGameOverlay(), Pos.CENTER);
     }
