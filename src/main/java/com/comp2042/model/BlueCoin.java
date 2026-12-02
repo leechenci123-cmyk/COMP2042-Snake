@@ -8,13 +8,13 @@ public class BlueCoin extends Coin {
     public BlueCoin(int x, int y, Snake snek, Obstacle obstacle) {
         super(x, y, snek, obstacle);
     }
-
-    public int getPoints() {
-        int points = 5;
-        return points;
-    }
-
+    @Override
     public Image getImage() {
         return image;
+    }
+    @Override
+    public void applyEffect(Game game, Snake snake, Obstacle obstacle) {
+        super.applyEffect(game, snake, obstacle);
+        snake.ignoreBorders(true);
     }
 }

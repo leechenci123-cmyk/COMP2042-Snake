@@ -9,9 +9,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import com.comp2042.model.Direction;
-
-import java.util.Random;
 
 public class GameController {
     private Snake snek;
@@ -20,7 +17,7 @@ public class GameController {
     private Game game;
     private Stage stage;
     private Obstacle obstacle;
-
+    private final CoinFactory coinFactory = new CoinFactory();
     private Direction currentDirection = Direction.LEFT;
     private Direction lastDirection = Direction.LEFT;
     private boolean keyPressed = false;
@@ -143,43 +140,13 @@ public class GameController {
     }
 
     private void powerCoin() {
-        animation.setRate(game.getSpeed());
         snek.ignoreBorders(false);
-        if (coin.getClass().equals(RainbowCoin.class)) {
-            RainbowCoin tempCoin = (RainbowCoin) coin;
-            animation.setRate(game.getSpeed() + tempCoin.getSpeedBonus());
-        } else if (coin.getClass().equals(SilverCoin.class)){
-            Random rnd = new Random();
-
-            int oldNum =obstacle.getObstacles().size(); //record old obstacle number
-
-            obstacle.newObstacles(snek, coin, rnd.nextInt(game.getWidth() * game.getHeight()/ 20) +3);
-            int newNum = obstacle.getObstacles().size();//record new obstracle number
-
-            game.decMaxScore(newNum - oldNum);
-        } else if (coin.getClass().equals(BlueCoin.class)) {
-            snek.ignoreBorders(true);
-        }
-        game.addPoints(coin.getPoints());
+        coin.applyEffect(game, snek, obstacle);
+        animation.setRate(game.getSpeed() + coin.getSpeedBonus());
     }
 
     private void newCoin() {
-        if (game.isPowerUp()) {
-            Random rnd = new Random();
-            int ran = rnd.nextInt(12);
-            if (ran == 1) {
-                coin = new GoldCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 2) {
-                coin = new RainbowCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 3) {
-                coin = new BlueCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 4 && obstacle.getObstacles().size() == 0) {
-                coin = new SilverCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else {
-                coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
-            }
-        } else {
-            coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
-        }
+        coin = coinFactory.createCoin(game, snek, obstacle);
     }
+
 }

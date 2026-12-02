@@ -1,7 +1,7 @@
 package com.comp2042.model;
 
 import javafx.scene.image.Image;
-
+import java.util.Random;
 public class SilverCoin extends Coin {
     private Image image = new Image("resources/views/res/silvercoin.png");
 
@@ -13,8 +13,15 @@ public class SilverCoin extends Coin {
         return image;
     }
 
-    public int getPoints() {
-        int points = 5;
-        return points;
+    @Override
+    public void applyEffect(Game game, Snake snake, Obstacle obstacle) {
+        super.applyEffect(game, snake, obstacle);
+        Random rnd = new Random();
+        int oldNum = obstacle.getObstacles().size();
+        int maxExtra = Math.max(1, game.getWidth() * game.getHeight() / 20);
+        obstacle.newObstacles(snake, this, rnd.nextInt(maxExtra) + 3);
+        int newNum = obstacle.getObstacles().size();
+        game.decMaxScore(newNum - oldNum);
     }
+    
 }
