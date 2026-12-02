@@ -54,13 +54,79 @@
 
 #gameOverLabel {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 30;
+    -fx-font-size: 28;
+    -fx-text-fill: #d9534f;
 }
 #gameWonLabel {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 30;
+    -fx-font-size: 28;
+    -fx-text-fill: #2eb872;
 }
 #scoreLabel {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 20;
+    -fx-font-size: 16;
+}
+
+.levelBtnSelected {
+    -fx-border-color: #2eb872;
+    -fx-border-width: 3;
+    -fx-border-radius: 4;
+}
+
+.menuHintLabel {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 14;
+    -fx-text-fill: #333333;
+}
+
+#levelBannerLabel {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 16;
+    -fx-text-fill: #1f2d3d;
+    -fx-background-color: rgba(255, 255, 255, 0.92);
+    -fx-border-color: #2eb872;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12 18 12 18;
+}
+
+#endGameOverlay {
+    -fx-background-color: rgba(255, 255, 255, 0.94);
+    -fx-border-color: #222222;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+#endGameScoreLabel {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 16;
+    -fx-text-fill: #333333;
+}
+
+.overlayBtn {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 15;
+    -fx-text-fill: #ffffff;
+    -fx-background-image: none;
+    -fx-background-color: #2eb872;
+    -fx-background-radius: 6;
+    -fx-pref-width: 150;
+    -fx-pref-height: 36;
+    -fx-cursor: hand;
+}
+
+.overlayBtn:pressed {
+    -fx-background-image: none;
+    -fx-background-color: #238f58;
+}
+
+.overlayBtnSecondary {
+    -fx-background-color: #4a5568;
+}
+
+.overlayBtnSecondary:pressed {
+    -fx-background-image: none;
+    -fx-background-color: #2d3748;
 }

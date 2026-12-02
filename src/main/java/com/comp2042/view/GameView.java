@@ -1,70 +1,125 @@
 package com.comp2042.view;
 
+import com.comp2042.model.Coin;
+import com.comp2042.model.Direction;
+import com.comp2042.model.Game;
+import com.comp2042.model.LevelConfig;
+import com.comp2042.model.LevelManager;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
-import com.comp2042.model.Coin;
-import com.comp2042.model.Game;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
-import com.comp2042.model.Direction;
+
 import java.awt.*;
 import java.util.List;
 
 public class GameView {
 
+    private static final String CSS_PATH = "resources/views/styling.css";
+
     private Canvas gridCanvas;
     private GraphicsContext gc;
 
-    private Label gameOverLabel;
-    private Label gameWonLabel;
     private Label scoreLabel;
-    private boolean gameOverVis = false;
-    private boolean gameWonVis = false;
+    private Label levelBannerLabel;
+    private VBox endGameOverlay;
+    private Label endGameTitleLabel;
+    private Label endGameScoreLabel;
 
-    private Game game;
+    private Runnable onRestart;
+    private Runnable onMainMenu;
+
+    private final Game game;
+    private final LevelManager levelManager;
     private double initX;
     private double initY;
     private double fullScale = 1;
     private boolean fullsize = false;
     private int[][] turnArray;
 
-    public GameView(Game game) {
+    public GameView(Game game, LevelManager levelManager) {
         this.game = game;
+        this.levelManager = levelManager;
         this.turnArray = new int[game.getWidth()][game.getHeight()];
     }
 
-    public void makeScene(Scene scene, Snake snek, List<Coin> coins) {
-        Scene gameScene = scene;
-        gridCanvas = new Canvas(gameScene.getWidth(), gameScene.getHeight());
+    public void makeScene(Scene scene, Snake snek, List<Coin> coins, Obstacle obstacle) {
+        gridCanvas = new Canvas(scene.getWidth(), scene.getHeight());
         initX = scene.getWidth();
         initY = scene.getHeight();
         gc = gridCanvas.getGraphicsContext2D();
-        drawGrid(coins, snek, null);
+        drawGrid(coins, snek, obstacle);
 
-        gameOverLabel = new Label("GAME OVER");
-        gameOverLabel.setId("gameOverLabel");
-        String css = "resources/views/styling.css";
-        gameOverLabel.getStylesheets().add(css);
-        gameOverLabel.setVisible(false);
-
-        gameWonLabel = new Label("YOU WON!");
-        gameWonLabel.setId("gameWonLabel");
-        gameWonLabel.getStylesheets().add(css);
-        gameWonLabel.setVisible(false);
-
-        scoreLabel = new Label("Score: " + game.getScorePoints());
+        scoreLabel = new Label();
         scoreLabel.setId("scoreLabel");
-        scoreLabel.getStylesheets().add(css);
-        scoreLabel.setFont(new Font("Arial", 20));
+        scoreLabel.getStylesheets().add(CSS_PATH);
         scoreLabel.setVisible(true);
+        updateScoreLabel();
+
+        levelBannerLabel = new Label();
+        levelBannerLabel.setId("levelBannerLabel");
+        levelBannerLabel.getStylesheets().add(CSS_PATH);
+        levelBannerLabel.setWrapText(true);
+        levelBannerLabel.setTextAlignment(TextAlignment.CENTER);
+        levelBannerLabel.setMaxWidth(340);
+        levelBannerLabel.setVisible(false);
+
+        buildEndGameOverlay();
+    }
+
+    private void buildEndGameOverlay() {
+        endGameTitleLabel = new Label("GAME OVER");
+        endGameTitleLabel.setId("gameOverLabel");
+
+        endGameScoreLabel = new Label("Final Score: 0");
+        endGameScoreLabel.setId("endGameScoreLabel");
+
+        Button restartButton = new Button("Restart");
+        restartButton.getStyleClass().add("overlayBtn");
+        restartButton.setFocusTraversable(false);
+        restartButton.setOnAction(e -> {
+            if (onRestart != null) {
+                onRestart.run();
+            }
+        });
+
+        Button mainMenuButton = new Button("Main Menu");
+        mainMenuButton.getStyleClass().addAll("overlayBtn", "overlayBtnSecondary");
+        mainMenuButton.setFocusTraversable(false);
+        mainMenuButton.setOnAction(e -> {
+            if (onMainMenu != null) {
+                onMainMenu.run();
+            }
+        });
+
+        endGameOverlay = new VBox(12, endGameTitleLabel, endGameScoreLabel, restartButton, mainMenuButton);
+        endGameOverlay.setId("endGameOverlay");
+        endGameOverlay.getStylesheets().add(CSS_PATH);
+        endGameOverlay.setAlignment(Pos.CENTER);
+        endGameOverlay.setPadding(new Insets(20, 28, 20, 28));
+        endGameOverlay.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        endGameOverlay.setVisible(false);
+    }
+
+    public void setOnRestart(Runnable onRestart) {
+        this.onRestart = onRestart;
+    }
+
+    public void setOnMainMenu(Runnable onMainMenu) {
+        this.onMainMenu = onMainMenu;
     }
 
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, List<Coin> coins) {
@@ -74,11 +129,7 @@ public class GameView {
         double yScaling = Screen.getPrimary().getVisualBounds().getWidth() / initX;
 
         if (fullScreen && !fullsize) {
-            if (xScaling < yScaling) {
-                fullScale = xScaling;
-            } else {
-                fullScale = yScaling;
-            }
+            fullScale = Math.min(xScaling, yScaling);
             gridCanvas.setWidth(gridCanvas.getWidth() * fullScale);
             gridCanvas.setHeight(gridCanvas.getHeight() * fullScale);
             fullsize = true;
@@ -90,19 +141,23 @@ public class GameView {
         }
 
         if (fullScreen) {
-            gameOverLabel.setStyle("-fx-font-size: 50;");
-            gameWonLabel.setStyle("-fx-font-size: 50;");
-            scoreLabel.setStyle("-fx-font-size: 35;");
+            endGameTitleLabel.setStyle("-fx-font-size: 46;");
+            endGameScoreLabel.setStyle("-fx-font-size: 28;");
+            scoreLabel.setStyle("-fx-font-size: 32;");
+            levelBannerLabel.setStyle("-fx-font-size: 28;");
+            levelBannerLabel.setMaxWidth(680);
         } else {
-            gameOverLabel.setStyle("-fx-font-size: 15;");
-            gameWonLabel.setStyle("-fx-font-size: 15;");
-            scoreLabel.setStyle("-fx-font-size: 15;");
+            endGameTitleLabel.setStyle("-fx-font-size: 28;");
+            endGameScoreLabel.setStyle("-fx-font-size: 16;");
+            scoreLabel.setStyle("-fx-font-size: 16;");
+            levelBannerLabel.setStyle("-fx-font-size: 16;");
+            levelBannerLabel.setMaxWidth(340);
         }
         drawGrid(coins, snek, obstacle);
     }
 
     public void drawGrid(List<Coin> coins, Snake snek, Obstacle obstacle) {
-        gc.setFill(game.getColor());
+        gc.setFill(Color.web(levelManager.getCurrentLevel().getBoardColorHex()));
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
 
         for (Coin coin : coins) {
@@ -186,44 +241,58 @@ public class GameView {
         }
     }
 
-    public void gameOver(Snake snek) {
-        if (snek.getDead() && !gameOverVis) {
-            gameOverVis = true;
-            gameOverLabel.setVisible(true);
-        } else if (!snek.getDead() && gameOverVis) {
-            gameOverLabel.setVisible(false);
-            gameOverVis = false;
-        }
+    public void clearTurnArray() {
+        this.turnArray = new int[game.getWidth()][game.getHeight()];
     }
 
-    public void gameWon() {
-        if (game.gameWon() && !gameWonVis) {
-            gameWonVis = true;
-            gameWonLabel.setVisible(true);
-        } else if (!game.gameWon() && gameWonVis) {
-            gameWonVis = false;
-            gameWonLabel.setVisible(false);
-        }
+    public void showGameOver() {
+        endGameTitleLabel.setText("GAME OVER");
+        endGameTitleLabel.setId("gameOverLabel");
+        endGameScoreLabel.setText("Final Score: " + game.getScorePoints());
+        endGameOverlay.setVisible(true);
+    }
+
+    public void showGameWon() {
+        endGameTitleLabel.setText("YOU WON!");
+        endGameTitleLabel.setId("gameWonLabel");
+        endGameScoreLabel.setText("Final Score: " + game.getScorePoints());
+        endGameOverlay.setVisible(true);
+    }
+
+    public void hideEndGameOverlay() {
+        endGameOverlay.setVisible(false);
+    }
+
+    public void showLevelBanner(String message) {
+        levelBannerLabel.setText(message);
+        levelBannerLabel.setVisible(true);
+    }
+
+    public void hideLevelBanner() {
+        levelBannerLabel.setVisible(false);
     }
 
     public void updateScoreLabel() {
-        scoreLabel.setText("Score: " + game.getScorePoints());
+        LevelConfig level = levelManager.getCurrentLevel();
+        scoreLabel.setText("Lv." + level.getLevelNumber()
+                + " | Score: " + game.getScorePoints()
+                + " / " + level.getTargetScore());
     }
 
     public Canvas getGridCanvas() {
         return gridCanvas;
     }
 
-    public Label getGameOverLabel() {
-        return gameOverLabel;
-    }
-
-    public Label getGameWonLabel() {
-        return gameWonLabel;
-    }
-
     public Label getScoreLabel() {
         return scoreLabel;
+    }
+
+    public Label getLevelBannerLabel() {
+        return levelBannerLabel;
+    }
+
+    public VBox getEndGameOverlay() {
+        return endGameOverlay;
     }
 
 }
