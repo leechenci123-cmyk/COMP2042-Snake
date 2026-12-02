@@ -20,9 +20,7 @@ public class GameController {
     private Stage stage;
     private Obstacle obstacle;
     private final CoinFactory coinFactory = new CoinFactory();
-    private Direction currentDirection = Direction.LEFT;
-    private Direction lastDirection = Direction.LEFT;
-    private boolean keyPressed = false;
+    private final PlayerMovementStrategy movementStrategy = new PlayerMovementStrategy();
 
     public GameController(Snake snek, List<Coin> coins, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
         this.snek = snek;
@@ -41,7 +39,8 @@ public class GameController {
             return;
         } else {
 
-            snek.move(currentDirection);
+            Direction nextDirection = movementStrategy.nextDirection(snek, coins, obstacle, game);
+            snek.move(nextDirection);
 
             if (!snek.getDead()) {
                 Coin eatenCoin = snek.ateCoin(coins);
@@ -59,8 +58,6 @@ public class GameController {
                 }
             }
 
-            keyPressed = false;
-
             if (!snek.getDead() || snek.hitSelf()) {
                 gameView.drawGrid(coins, snek, obstacle);
             }
@@ -76,11 +73,8 @@ public class GameController {
         Direction requestedDirection = mapKeyToDirection(event.getCode());
         if (requestedDirection != null) {
             animation.play();
-            if (!keyPressed && !currentDirection.isOpposite(requestedDirection)) {
-                lastDirection = currentDirection;
-                currentDirection = requestedDirection;
-                keyPressed = true;
-                gameView.turnDir(snek, lastDirection, currentDirection);
+            if (movementStrategy.requestDirection(requestedDirection)) {
+                gameView.turnDir(snek, movementStrategy.getLastDirection(), movementStrategy.getCurrentDirection());
             }
         }
 
@@ -90,21 +84,14 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.TAB)) {
             reset();
-            gameView.scoreLabel.setText("Score: " + game.getScorePoints());
         }
 
         if (event.getCode().equals(KeyCode.PLUS)) {
             gameView.scaleToFullscreen(true, stage, obstacle, snek, coins);
-            gameView.gameOverLabel.setStyle("-fx-font-size: 50;");
-            gameView.gameWonLabel.setStyle("-fx-font-size: 50;");
-            gameView.scoreLabel.setStyle("-fx-font-size: 35;");
         }
 
         if (event.getCode().equals(KeyCode.MINUS)) {
             gameView.scaleToFullscreen(false, stage, obstacle, snek, coins);
-            gameView.gameOverLabel.setStyle("-fx-font-size: 15;");
-            gameView.gameWonLabel.setStyle("-fx-font-size: 15;");
-            gameView.scoreLabel.setStyle("-fx-font-size: 15;");
         }
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {
@@ -135,9 +122,7 @@ public class GameController {
         coins.add(new Coin(game.getWidth(), game.getHeight(), snek, obstacle));
 
         animation.setRate(game.getSpeed());
-        currentDirection = Direction.LEFT;
-        lastDirection = Direction.LEFT;
-        keyPressed = false;
+        movementStrategy.reset();
         game.resetScore();
         obstacle.reset();
 
