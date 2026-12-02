@@ -35,7 +35,9 @@ public class Coin {
         int points = 5;
         return points;
     }
-
+    public Coin(Point pos) {
+        this.pos = new Point(pos);
+    }
     public Image getImage() {
         return image;
     }
