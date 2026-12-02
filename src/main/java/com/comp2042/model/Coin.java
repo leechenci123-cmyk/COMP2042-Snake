@@ -8,7 +8,13 @@ import java.util.Random;
 public class Coin {
     private Point pos;
     private Image image = new Image("resources/views/res/redcoin.png");
+    public double getSpeedBonus() {
+        return 0;
+    }
 
+    public void applyEffect(Game game, Snake snake, Obstacle obstacle) {
+        game.addPoints(getPoints());
+    }
     public Coin(int x, int y, Snake snek, Obstacle obstacle) {
         int tx;
         int ty;
@@ -29,7 +35,9 @@ public class Coin {
         int points = 5;
         return points;
     }
-
+    public Coin(Point pos) {
+        this.pos = new Point(pos);
+    }
     public Image getImage() {
         return image;
     }

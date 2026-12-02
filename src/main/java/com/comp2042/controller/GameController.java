@@ -9,25 +9,24 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import com.comp2042.model.Direction;
-
-import java.util.Random;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GameController {
     private Snake snek;
-    private Coin coin;
+    private List<Coin> coins;
     private GameView gameView;
     private Game game;
     private Stage stage;
     private Obstacle obstacle;
-
+    private final CoinFactory coinFactory = new CoinFactory();
     private Direction currentDirection = Direction.LEFT;
     private Direction lastDirection = Direction.LEFT;
     private boolean keyPressed = false;
 
-    public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
+    public GameController(Snake snek, List<Coin> coins, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
         this.snek = snek;
-        this.coin = coin;
+        this.coins = coins;
         this.gameView = gameView;
         this.game = game;
         this.stage = stage;
@@ -44,20 +43,26 @@ public class GameController {
 
             snek.move(currentDirection);
 
-            if (!snek.getDead() && snek.ateCoin(coin)) {
-                powerCoin();
-                game.incScore();
-                if (game.gameWon()) {
-                    gameView.drawGrid(coin, snek, obstacle);
-                    return;
+            if (!snek.getDead()) {
+                Coin eatenCoin = snek.ateCoin(coins);
+                if (eatenCoin != null) {
+                    coins.remove(eatenCoin);
+                    powerCoin(eatenCoin);
+                    game.incScore();
+                    if (game.gameWon()) {
+                        gameView.drawGrid(coins, snek, obstacle);
+                        return;
+                    }
+                    if (coins.isEmpty()) {
+                        spawnNewCoin();
+                    }
                 }
-                newCoin();
             }
 
             keyPressed = false;
 
             if (!snek.getDead() || snek.hitSelf()) {
-                gameView.drawGrid(coin, snek, obstacle);
+                gameView.drawGrid(coins, snek, obstacle);
             }
 
             gameView.gameWon();
@@ -89,14 +94,14 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.PLUS)) {
-            gameView.scaleToFullscreen(true, stage, obstacle, snek, coin);
+            gameView.scaleToFullscreen(true, stage, obstacle, snek, coins);
             gameView.gameOverLabel.setStyle("-fx-font-size: 50;");
             gameView.gameWonLabel.setStyle("-fx-font-size: 50;");
             gameView.scoreLabel.setStyle("-fx-font-size: 35;");
         }
 
         if (event.getCode().equals(KeyCode.MINUS)) {
-            gameView.scaleToFullscreen(false, stage, obstacle, snek, coin);
+            gameView.scaleToFullscreen(false, stage, obstacle, snek, coins);
             gameView.gameOverLabel.setStyle("-fx-font-size: 15;");
             gameView.gameWonLabel.setStyle("-fx-font-size: 15;");
             gameView.scoreLabel.setStyle("-fx-font-size: 15;");
@@ -126,7 +131,8 @@ public class GameController {
         animation.stop();
 
         snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
-        coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
+        coins = new ArrayList<>();
+        coins.add(new Coin(game.getWidth(), game.getHeight(), snek, obstacle));
 
         animation.setRate(game.getSpeed());
         currentDirection = Direction.LEFT;
@@ -139,47 +145,17 @@ public class GameController {
         gameView.gameOver(snek);
         gameView.updateScoreLabel();
 
-        gameView.drawGrid(coin, snek, obstacle);
+        gameView.drawGrid(coins, snek, obstacle);
     }
 
-    private void powerCoin() {
-        animation.setRate(game.getSpeed());
+    private void powerCoin(Coin eatenCoin) {
         snek.ignoreBorders(false);
-        if (coin.getClass().equals(RainbowCoin.class)) {
-            RainbowCoin tempCoin = (RainbowCoin) coin;
-            animation.setRate(game.getSpeed() + tempCoin.getSpeedBonus());
-        } else if (coin.getClass().equals(SilverCoin.class)){
-            Random rnd = new Random();
-
-            int oldNum =obstacle.getObstacles().size(); //record old obstacle number
-
-            obstacle.newObstacles(snek, coin, rnd.nextInt(game.getWidth() * game.getHeight()/ 20) +3);
-            int newNum = obstacle.getObstacles().size();//record new obstracle number
-
-            game.decMaxScore(newNum - oldNum);
-        } else if (coin.getClass().equals(BlueCoin.class)) {
-            snek.ignoreBorders(true);
-        }
-        game.addPoints(coin.getPoints());
+        eatenCoin.applyEffect(game, snek, obstacle);
+        animation.setRate(game.getSpeed() + eatenCoin.getSpeedBonus());
     }
 
-    private void newCoin() {
-        if (game.isPowerUp()) {
-            Random rnd = new Random();
-            int ran = rnd.nextInt(12);
-            if (ran == 1) {
-                coin = new GoldCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 2) {
-                coin = new RainbowCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 3) {
-                coin = new BlueCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 4 && obstacle.getObstacles().size() == 0) {
-                coin = new SilverCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else {
-                coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
-            }
-        } else {
-            coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
-        }
+    private void spawnNewCoin() {
+        coins.add(coinFactory.createCoin(game, snek, obstacle));
     }
+
 }

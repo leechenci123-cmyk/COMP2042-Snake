@@ -6,6 +6,7 @@ import javafx.scene.paint.Color;
 
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.List;
 
 public class Snake {
     private Color headColor = Color.web("2eb872");
@@ -66,11 +67,14 @@ public class Snake {
         }
     }
 
-    public boolean ateCoin(Coin coin) {
-        if (!head.equals(coin.getPos())) {
-            body.remove(0);
+    public Coin ateCoin(List<Coin> coins) {
+        for (Coin coin : coins) {
+            if (head.equals(coin.getPos())) {
+                return coin;
+            }
         }
-        return head.equals(coin.getPos());
+        body.remove(0);
+        return null;
     }
 
     private boolean borderControl() {
