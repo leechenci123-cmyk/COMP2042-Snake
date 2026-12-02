@@ -4,6 +4,7 @@ import javafx.scene.paint.Color;
 
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class Obstacle {
@@ -28,6 +29,19 @@ public class Obstacle {
                 p = new Point(rnd.nextInt(x ), rnd.nextInt(y));
             } while (coin.getPos().equals(p) || snek.getBody().contains(p) || obstacles.contains(p) ||snek.getHead().equals(p));
             obstacles.add(p);
+        }
+    }
+
+    /**
+     * Adds predefined obstacle coordinates that lie inside the board and are not already present.
+     *
+     * @param points fixed obstacle coordinates to place on the board
+     */
+    public void addFixedObstacles(List<Point> points) {
+        for (Point p : points) {
+            if (p.x >= 0 && p.x < x && p.y >= 0 && p.y < y && !obstacles.contains(p)) {
+                obstacles.add(new Point(p));
+            }
         }
     }
 
