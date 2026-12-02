@@ -2,7 +2,6 @@ package com.comp2042.view;
 
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
-import com.comp2042.controller.MainMenuController;
 import com.comp2042.model.Coin;
 import com.comp2042.model.Game;
 import javafx.scene.Scene;
@@ -21,12 +20,12 @@ import java.util.List;
 
 public class GameView {
 
-    public Canvas gridCanvas;
-    public GraphicsContext gc;
+    private Canvas gridCanvas;
+    private GraphicsContext gc;
 
-    public Label gameOverLabel;
-    public Label gameWonLabel;
-    public Label scoreLabel;
+    private Label gameOverLabel;
+    private Label gameWonLabel;
+    private Label scoreLabel;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
 
@@ -35,10 +34,11 @@ public class GameView {
     private double initY;
     private double fullScale = 1;
     private boolean fullsize = false;
-    private int[][] turnArray = new int[MainMenuController.getxValue()][MainMenuController.getyValue()];
+    private int[][] turnArray;
 
     public GameView(Game game) {
         this.game = game;
+        this.turnArray = new int[game.getWidth()][game.getHeight()];
     }
 
     public void makeScene(Scene scene, Snake snek, List<Coin> coins) {
@@ -89,8 +89,15 @@ public class GameView {
             fullsize = false;
         }
 
-        gameOverLabel.setFont(new Font("Arial", 25 * fullScale));
-        gameWonLabel.setFont(new Font("Arial", 25 * fullScale));
+        if (fullScreen) {
+            gameOverLabel.setStyle("-fx-font-size: 50;");
+            gameWonLabel.setStyle("-fx-font-size: 50;");
+            scoreLabel.setStyle("-fx-font-size: 35;");
+        } else {
+            gameOverLabel.setStyle("-fx-font-size: 15;");
+            gameWonLabel.setStyle("-fx-font-size: 15;");
+            scoreLabel.setStyle("-fx-font-size: 15;");
+        }
         drawGrid(coins, snek, obstacle);
     }
 
@@ -201,6 +208,22 @@ public class GameView {
 
     public void updateScoreLabel() {
         scoreLabel.setText("Score: " + game.getScorePoints());
+    }
+
+    public Canvas getGridCanvas() {
+        return gridCanvas;
+    }
+
+    public Label getGameOverLabel() {
+        return gameOverLabel;
+    }
+
+    public Label getGameWonLabel() {
+        return gameWonLabel;
+    }
+
+    public Label getScoreLabel() {
+        return scoreLabel;
     }
 
 }
