@@ -3,6 +3,8 @@ package com.comp2042.controller;
 import com.comp2042.Main;
 import com.comp2042.model.*;
 import com.comp2042.view.GameView;
+import com.comp2042.view.SoundEffect;
+import com.comp2042.view.SoundManager;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -87,18 +89,22 @@ public class GameController {
                 gameView.updateScoreLabel();
 
                 if (levelManager.shouldAdvance(game.getScorePoints())) {
+                    SoundManager.getInstance().play(SoundEffect.LEVEL_UP);
                     advanceToNextLevel();
                     return;
                 }
 
                 if (game.gameWon() || levelManager.isFinalLevelWon(game.getScorePoints())) {
                     gameWon = true;
+                    SoundManager.getInstance().play(SoundEffect.GAME_WIN);
                     clearBoostState();
                     animation.stop();
                     gameView.drawGrid(coins, snek, obstacle, enemySnake);
                     gameView.showGameWon();
                     return;
                 }
+
+                SoundManager.getInstance().play(SoundEffect.COIN);
 
                 if (coins.isEmpty()) {
                     spawnNewCoin();
@@ -119,6 +125,7 @@ public class GameController {
         }
 
         if (snek.getDead()) {
+            SoundManager.getInstance().play(SoundEffect.GAME_OVER);
             clearBoostState();
             animation.stop();
             gameView.showGameOver();
@@ -157,6 +164,7 @@ public class GameController {
 
     private void killEnemyAndBurstCoins() {
         enemySnake.markDead();
+        SoundManager.getInstance().play(SoundEffect.ENEMY_KILL);
         List<Point> drops = enemySnake.collectDropPositions(obstacle, snek, coins);
         for (Point drop : drops) {
             coins.add(new Coin(drop));
@@ -181,10 +189,15 @@ public class GameController {
                 && !gameWon
                 && animation.getStatus() == Animation.Status.RUNNING) {
             if (speedBoost.tryActivate(snek)) {
+                SoundManager.getInstance().play(SoundEffect.BOOST);
                 updateAnimationRate();
                 gameView.setBoostVisible(true);
                 gameView.drawGrid(coins, snek, obstacle, enemySnake);
             }
+        }
+
+        if (event.getCode().equals(KeyCode.M)) {
+            SoundManager.getInstance().toggleMute();
         }
 
         if (event.getCode().equals(KeyCode.P) && !snek.getDead() && !gameWon) {
