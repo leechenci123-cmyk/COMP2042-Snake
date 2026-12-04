@@ -130,7 +130,7 @@ public class GameController {
             reset();
         }
 
-        if (event.getCode().equals(KeyCode.PLUS)) {
+        if (event.getCode().equals(KeyCode.EQUALS)) {
             gameView.scaleToFullscreen(true, stage, obstacle, snek, coins);
         }
 
