@@ -1,5 +1,7 @@
 package com.comp2042.model;
 
+import javafx.scene.effect.ColorAdjust;
+
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -18,6 +20,18 @@ public class EnemySnake extends Snake {
                       Direction startDirection, Obstacle obstacle) {
         super(width, height, startHead, startBody, false, obstacle);
         this.currentDirection = startDirection;
+        setSnakeDir(startDirection.getRotationAngle());
+        applyEnemySpriteTint();
+    }
+
+    private void applyEnemySpriteTint() {
+        ColorAdjust tint = new ColorAdjust();
+        tint.setHue(-0.68);
+        tint.setSaturation(0.25);
+        getImageViewHead().setEffect(tint);
+        getImageViewBody().setEffect(tint);
+        getImageViewTurn().setEffect(tint);
+        getImageViewTail().setEffect(tint);
     }
 
     public static EnemySnake spawnSafely(int width, int height, Obstacle obstacle, Snake player, List<Coin> coins) {
@@ -63,6 +77,7 @@ public class EnemySnake extends Snake {
         }
         resetSegments(layout.head, layout.body);
         this.currentDirection = layout.direction;
+        setSnakeDir(layout.direction.getRotationAngle());
         revive();
         respawnAtMillis = 0L;
         return true;

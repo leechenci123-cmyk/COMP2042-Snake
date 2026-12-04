@@ -58,6 +58,10 @@ public class Snake {
         this.dead = false;
     }
 
+    protected void setSnakeDir(int angle) {
+        this.snakeDir = angle;
+    }
+
     protected int getBoardWidth() {
         return gx;
     }

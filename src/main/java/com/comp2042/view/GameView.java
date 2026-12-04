@@ -205,78 +205,86 @@ public class GameView {
         if (enemySnake == null || enemySnake.getDead()) {
             return;
         }
-        double cellSize = game.getMultiplier() * fullScale;
-        double arc = cellSize * 0.35;
-        double inset = cellSize * 0.08;
-
-        for (Point segment : enemySnake.getBody()) {
-            double x = segment.x * cellSize + inset;
-            double y = segment.y * cellSize + inset;
-            double size = cellSize - 2 * inset;
-            gc.setFill(Color.web("#8e44ad"));
-            gc.fillRoundRect(x, y, size, size, arc, arc);
-            gc.setStroke(Color.web("#5b2c6f"));
-            gc.setLineWidth(Math.max(1.0, fullScale));
-            gc.strokeRoundRect(x, y, size, size, arc, arc);
+        List<Point> body = enemySnake.getBody();
+        for (int i = 0; i < body.size(); i++) {
+            drawEnemyBodySegment(enemySnake, body, i);
         }
-
-        Point head = enemySnake.getHead();
-        double hx = head.x * cellSize + inset * 0.5;
-        double hy = head.y * cellSize + inset * 0.5;
-        double hsize = cellSize - inset;
-        gc.setFill(Color.web("#e74c3c"));
-        gc.fillRoundRect(hx, hy, hsize, hsize, arc, arc);
-        gc.setStroke(Color.web("#922b21"));
-        gc.setLineWidth(Math.max(1.0, fullScale));
-        gc.strokeRoundRect(hx, hy, hsize, hsize, arc, arc);
-
-        drawEnemyEyes(head, enemySnake.getCurrentDirection(), cellSize);
+        drawHead(enemySnake);
     }
 
-    private void drawEnemyEyes(Point head, Direction dir, double cellSize) {
-        double baseX = head.x * cellSize;
-        double baseY = head.y * cellSize;
-        double eyeSize = cellSize * 0.24;
-        double pupilSize = cellSize * 0.12;
+    private void drawEnemyBodySegment(EnemySnake enemySnake, List<Point> body, int index) {
+        Point current = body.get(index);
+        Image rotatedImage;
+        SnapshotParameters params = new SnapshotParameters();
+        params.setFill(Color.TRANSPARENT);
 
-        double e1x;
-        double e1y;
-        double e2x;
-        double e2y;
-        switch (dir) {
-            case UP -> {
-                e1x = baseX + cellSize * 0.2;
-                e1y = baseY + cellSize * 0.18;
-                e2x = baseX + cellSize * 0.56;
-                e2y = baseY + cellSize * 0.18;
-            }
-            case DOWN -> {
-                e1x = baseX + cellSize * 0.2;
-                e1y = baseY + cellSize * 0.58;
-                e2x = baseX + cellSize * 0.56;
-                e2y = baseY + cellSize * 0.58;
-            }
-            case LEFT -> {
-                e1x = baseX + cellSize * 0.18;
-                e1y = baseY + cellSize * 0.2;
-                e2x = baseX + cellSize * 0.18;
-                e2y = baseY + cellSize * 0.56;
-            }
-            default -> {
-                e1x = baseX + cellSize * 0.58;
-                e1y = baseY + cellSize * 0.2;
-                e2x = baseX + cellSize * 0.58;
-                e2y = baseY + cellSize * 0.56;
+        if (body.size() <= 1) {
+            enemySnake.getImageViewTail().setRotate(enemySnake.getSnakeDir());
+            rotatedImage = enemySnake.getImageViewTail().snapshot(params, null);
+        } else if (index == 0) {
+            int rotateTail = computeTailRotation(body.get(0), body.get(1));
+            enemySnake.getImageViewTail().setRotate(rotateTail);
+            rotatedImage = enemySnake.getImageViewTail().snapshot(params, null);
+        } else {
+            Point prev = body.get(index - 1);
+            Point next = (index + 1 < body.size()) ? body.get(index + 1) : enemySnake.getHead();
+            int turnCode = computeTurnCode(prev, current, next);
+            if (turnCode != 0) {
+                enemySnake.getImageViewTurn().setRotate(90 * turnCode);
+                rotatedImage = enemySnake.getImageViewTurn().snapshot(params, null);
+            } else {
+                enemySnake.getImageViewBody().setRotate(enemySnake.getBodyDir(index));
+                rotatedImage = enemySnake.getImageViewBody().snapshot(params, null);
             }
         }
 
-        gc.setFill(Color.WHITE);
-        gc.fillOval(e1x, e1y, eyeSize, eyeSize);
-        gc.fillOval(e2x, e2y, eyeSize, eyeSize);
-        gc.setFill(Color.BLACK);
-        double offset = (eyeSize - pupilSize) / 2.0;
-        gc.fillOval(e1x + offset, e1y + offset, pupilSize, pupilSize);
-        gc.fillOval(e2x + offset, e2y + offset, pupilSize, pupilSize);
+        gc.drawImage(rotatedImage, (current.x * game.getMultiplier()) * fullScale,
+                (current.y * game.getMultiplier()) * fullScale,
+                game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
+    }
+
+    private int computeTailRotation(Point tail, Point next) {
+        if (next.x == tail.x && next.y == tail.y - 1) {
+            return 0;
+        } else if (next.x == tail.x && next.y == tail.y + 1) {
+            return 180;
+        } else if (next.x == tail.x - 1 && next.y == tail.y) {
+            return 270;
+        }
+        return 90;
+    }
+
+    private int computeTurnCode(Point prev, Point curr, Point next) {
+        Direction fromDir = directionBetween(prev, curr);
+        Direction toDir = directionBetween(curr, next);
+        if (fromDir == null || toDir == null || fromDir == toDir) {
+            return 0;
+        }
+        if ((fromDir == Direction.LEFT && toDir == Direction.UP) || (fromDir == Direction.DOWN && toDir == Direction.RIGHT)) {
+            return 2;
+        } else if ((fromDir == Direction.LEFT && toDir == Direction.DOWN) || (fromDir == Direction.UP && toDir == Direction.RIGHT)) {
+            return 3;
+        } else if ((fromDir == Direction.RIGHT && toDir == Direction.UP) || (fromDir == Direction.DOWN && toDir == Direction.LEFT)) {
+            return 1;
+        } else if ((fromDir == Direction.UP && toDir == Direction.LEFT) || (fromDir == Direction.RIGHT && toDir == Direction.DOWN)) {
+            return 4;
+        }
+        return 0;
+    }
+
+    private Direction directionBetween(Point from, Point to) {
+        int dx = to.x - from.x;
+        int dy = to.y - from.y;
+        if (dx == 0 && dy == -1) {
+            return Direction.UP;
+        } else if (dx == 0 && dy == 1) {
+            return Direction.DOWN;
+        } else if (dx == -1 && dy == 0) {
+            return Direction.LEFT;
+        } else if (dx == 1 && dy == 0) {
+            return Direction.RIGHT;
+        }
+        return null;
     }
 
     private void drawHead(Snake snek) {

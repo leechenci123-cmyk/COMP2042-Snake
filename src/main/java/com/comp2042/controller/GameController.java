@@ -29,6 +29,7 @@ public class GameController {
     private final GreedyCoinStrategy enemyStrategy = new GreedyCoinStrategy();
     private final SpeedBoost speedBoost = new SpeedBoost();
     private double coinSpeedBonus = 0;
+    private double enemyStepProgress = 0;
     private boolean gameWon = false;
 
     public GameController(Snake snek, List<Coin> coins, Game game, GameView gameView,
@@ -105,8 +106,12 @@ public class GameController {
             }
         }
 
-        if (!snek.getDead() && !gameWon) {
-            updateEnemySnake();
+        if (!snek.getDead() && !gameWon && enemySnake != null && !enemySnake.getDead()) {
+            enemyStepProgress += getEffectiveBaseSpeed() / getEffectiveRate();
+            if (enemyStepProgress >= 1.0 - 1e-9) {
+                enemyStepProgress -= 1.0;
+                updateEnemySnake();
+            }
         }
 
         if (!snek.getDead() || snek.hitSelf()) {
@@ -221,9 +226,12 @@ public class GameController {
         return game.getSpeed() * levelManager.getCurrentLevel().getSpeedMultiplier();
     }
 
+    private double getEffectiveRate() {
+        return (getEffectiveBaseSpeed() + coinSpeedBonus) * speedBoost.getSpeedMultiplier();
+    }
+
     private void updateAnimationRate() {
-        double effectiveRate = (getEffectiveBaseSpeed() + coinSpeedBonus) * speedBoost.getSpeedMultiplier();
-        animation.setRate(effectiveRate);
+        animation.setRate(getEffectiveRate());
     }
 
     private void clearBoostState() {
@@ -233,6 +241,7 @@ public class GameController {
     }
 
     private void syncEnemyForCurrentLevel() {
+        enemyStepProgress = 0;
         enemyStrategy.setRivalSnake(snek);
         if (levelManager.getCurrentLevel().isEnemyEnabled()) {
             enemySnake = EnemySnake.spawnSafely(game.getWidth(), game.getHeight(), obstacle, snek, coins);
