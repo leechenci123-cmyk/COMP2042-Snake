@@ -2,9 +2,9 @@ package com.comp2042.view;
 
 import com.comp2042.Main;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
-import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -12,7 +12,7 @@ import java.io.IOException;
 public class ViewManager {
 
     private Stage primaryStage = new Stage();
-    private AnchorPane root;
+    private Parent root;
 
     private Stage gameStage;
 

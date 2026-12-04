@@ -26,6 +26,7 @@ public class GameController {
     private final Stage stage;
     private final Obstacle obstacle;
     private final LevelManager levelManager;
+    private final KeyBindings keyBindings;
     private final CoinFactory coinFactory = new CoinFactory();
     private final PlayerMovementStrategy movementStrategy = new PlayerMovementStrategy();
     private final GreedyCoinStrategy enemyStrategy = new GreedyCoinStrategy();
@@ -35,13 +36,14 @@ public class GameController {
     private boolean gameWon = false;
 
     public GameController(Snake snek, List<Coin> coins, Game game, GameView gameView,
-                          Obstacle obstacle, LevelManager levelManager, Stage stage) {
+                          Obstacle obstacle, LevelManager levelManager, KeyBindings keyBindings, Stage stage) {
         this.snek = snek;
         this.coins = coins;
         this.gameView = gameView;
         this.game = game;
         this.obstacle = obstacle;
         this.levelManager = levelManager;
+        this.keyBindings = keyBindings != null ? keyBindings : new KeyBindings();
         this.stage = stage;
 
         syncEnemyForCurrentLevel();
@@ -113,7 +115,8 @@ public class GameController {
         }
 
         if (!snek.getDead() && !gameWon && enemySnake != null && !enemySnake.getDead()) {
-            enemyStepProgress += getEffectiveBaseSpeed() / getEffectiveRate();
+            double enemyRate = getEffectiveBaseSpeed() * game.getDifficulty().getEnemySpeedFactor();
+            enemyStepProgress += enemyRate / getEffectiveRate();
             if (enemyStepProgress >= 1.0 - 1e-9) {
                 enemyStepProgress -= 1.0;
                 updateEnemySnake();
@@ -175,7 +178,7 @@ public class GameController {
     }
 
     public void handle(KeyEvent event) {
-        Direction requestedDirection = mapKeyToDirection(event.getCode());
+        Direction requestedDirection = keyBindings.toDirection(event.getCode());
         if (requestedDirection != null && !snek.getDead() && !gameWon) {
             gameView.hideLevelBanner();
             animation.play();
@@ -184,7 +187,7 @@ public class GameController {
             }
         }
 
-        if (event.getCode().equals(KeyCode.SPACE)
+        if (keyBindings.isBoostKey(event.getCode())
                 && !snek.getDead()
                 && !gameWon
                 && animation.getStatus() == Animation.Status.RUNNING) {
@@ -225,16 +228,6 @@ public class GameController {
         animation.stop();
     }
 
-    private Direction mapKeyToDirection(KeyCode code) {
-        return switch (code) {
-            case UP -> Direction.UP;
-            case DOWN -> Direction.DOWN;
-            case LEFT -> Direction.LEFT;
-            case RIGHT -> Direction.RIGHT;
-            default -> null;
-        };
-    }
-
     private double getEffectiveBaseSpeed() {
         return game.getSpeed() * levelManager.getCurrentLevel().getSpeedMultiplier();
     }
@@ -256,6 +249,7 @@ public class GameController {
     private void syncEnemyForCurrentLevel() {
         enemyStepProgress = 0;
         enemyStrategy.setRivalSnake(snek);
+        enemyStrategy.setPlayerAvoidanceChance(game.getDifficulty().getEnemyDodgeChance());
         if (levelManager.getCurrentLevel().isEnemyEnabled()) {
             enemySnake = EnemySnake.spawnSafely(game.getWidth(), game.getHeight(), obstacle, snek, coins);
         } else {

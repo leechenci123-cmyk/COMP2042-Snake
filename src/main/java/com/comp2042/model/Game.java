@@ -3,8 +3,6 @@ package com.comp2042.model;
 import javafx.scene.paint.Color;
 
 public class Game {
-    private static final double NORMAL_SPEED = 8.5;
-    private static final double HARD_SPEED = 13.0;
     private static final int INITIAL_SNAKE_LENGTH = 2;
     private static final int LARGE_BOARD_THRESHOLD = 50;
     private static final double SMALL_CELL_SIZE = 10.0;
@@ -20,18 +18,16 @@ public class Game {
     private double speed;
     private boolean powerUp;
     private boolean noBorder;
+    private Difficulty difficulty;
 
     public Game(int x, int y, boolean powerUp, char difficulty) {
-        if (difficulty == 'E') {
-            speed = NORMAL_SPEED;
-            noBorder = true;
-        } else if (difficulty == 'N') {
-            speed = NORMAL_SPEED;
-            noBorder = false;
-        } else if (difficulty == 'H') {
-            speed = HARD_SPEED;
-            noBorder = false;
-        }
+        this(x, y, powerUp, Difficulty.fromCode(difficulty));
+    }
+
+    public Game(int x, int y, boolean powerUp, Difficulty difficulty) {
+        this.difficulty = difficulty != null ? difficulty : Difficulty.NORMAL;
+        this.speed = this.difficulty.getPlayerSpeed();
+        this.noBorder = this.difficulty.isNoBorder();
         this.powerUp = powerUp;
         width = x;
         height = y;
@@ -95,5 +91,9 @@ public class Game {
 
     public boolean isNoBorder() {
         return noBorder;
+    }
+
+    public Difficulty getDifficulty() {
+        return difficulty;
     }
 }

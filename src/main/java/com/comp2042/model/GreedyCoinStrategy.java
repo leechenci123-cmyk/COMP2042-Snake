@@ -3,10 +3,13 @@ package com.comp2042.model;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class GreedyCoinStrategy implements MovementStrategy {
 
     private Snake rivalSnake;
+    private double playerAvoidanceChance = 1.0;
+    private final Random random = new Random();
 
     public GreedyCoinStrategy() {
     }
@@ -19,11 +22,18 @@ public class GreedyCoinStrategy implements MovementStrategy {
         this.rivalSnake = rivalSnake;
     }
 
+    public void setPlayerAvoidanceChance(double playerAvoidanceChance) {
+        this.playerAvoidanceChance = Math.max(0.0, Math.min(1.0, playerAvoidanceChance));
+    }
+
     @Override
     public Direction nextDirection(Snake snake, List<Coin> coins, Obstacle obstacle, Game game) {
         Direction currentDir = (snake instanceof EnemySnake enemy)
                 ? enemy.getCurrentDirection()
                 : Direction.RIGHT;
+
+        boolean avoidPlayer = playerAvoidanceChance >= 1.0
+                || (playerAvoidanceChance > 0.0 && random.nextDouble() < playerAvoidanceChance);
 
         Point head = snake.getHead();
         List<Direction> safeDirections = new ArrayList<>();
@@ -33,7 +43,7 @@ public class GreedyCoinStrategy implements MovementStrategy {
                 continue;
             }
             Point nextPos = new Point(head.x + candidate.getDx(), head.y + candidate.getDy());
-            if (isSafeCell(nextPos, snake, obstacle, game)) {
+            if (isSafeCell(nextPos, snake, obstacle, game, avoidPlayer)) {
                 safeDirections.add(candidate);
             }
         }
@@ -61,7 +71,7 @@ public class GreedyCoinStrategy implements MovementStrategy {
         return bestDir;
     }
 
-    private boolean isSafeCell(Point pos, Snake snake, Obstacle obstacle, Game game) {
+    private boolean isSafeCell(Point pos, Snake snake, Obstacle obstacle, Game game, boolean avoidPlayer) {
         if (pos.x < 0 || pos.x >= game.getWidth() || pos.y < 0 || pos.y >= game.getHeight()) {
             return false;
         }
@@ -71,7 +81,7 @@ public class GreedyCoinStrategy implements MovementStrategy {
         if (snake.getBody().contains(pos)) {
             return false;
         }
-        if (rivalSnake != null && rivalSnake.occupies(pos)) {
+        if (avoidPlayer && rivalSnake != null && rivalSnake.occupies(pos)) {
             return false;
         }
         return true;
