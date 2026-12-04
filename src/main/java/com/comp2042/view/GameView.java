@@ -2,6 +2,7 @@ package com.comp2042.view;
 
 import com.comp2042.model.Coin;
 import com.comp2042.model.Direction;
+import com.comp2042.model.EnemySnake;
 import com.comp2042.model.Game;
 import com.comp2042.model.LevelConfig;
 import com.comp2042.model.LevelManager;
@@ -58,11 +59,15 @@ public class GameView {
     }
 
     public void makeScene(Scene scene, Snake snek, List<Coin> coins, Obstacle obstacle) {
+        makeScene(scene, snek, coins, obstacle, null);
+    }
+
+    public void makeScene(Scene scene, Snake snek, List<Coin> coins, Obstacle obstacle, EnemySnake enemySnake) {
         gridCanvas = new Canvas(scene.getWidth(), scene.getHeight());
         initX = scene.getWidth();
         initY = scene.getHeight();
         gc = gridCanvas.getGraphicsContext2D();
-        drawGrid(coins, snek, obstacle);
+        drawGrid(coins, snek, obstacle, enemySnake);
 
         scoreLabel = new Label();
         scoreLabel.setId("scoreLabel");
@@ -129,6 +134,11 @@ public class GameView {
     }
 
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, List<Coin> coins) {
+        scaleToFullscreen(fullScreen, primaryStage, obstacle, snek, coins, null);
+    }
+
+    public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle,
+                                  Snake snek, List<Coin> coins, EnemySnake enemySnake) {
         primaryStage.setFullScreen(fullScreen);
 
         double xScaling = Screen.getPrimary().getVisualBounds().getHeight() / initY;
@@ -161,10 +171,14 @@ public class GameView {
             levelBannerLabel.setStyle("-fx-font-size: 16;");
             levelBannerLabel.setMaxWidth(340);
         }
-        drawGrid(coins, snek, obstacle);
+        drawGrid(coins, snek, obstacle, enemySnake);
     }
 
     public void drawGrid(List<Coin> coins, Snake snek, Obstacle obstacle) {
+        drawGrid(coins, snek, obstacle, null);
+    }
+
+    public void drawGrid(List<Coin> coins, Snake snek, Obstacle obstacle, EnemySnake enemySnake) {
         gc.setFill(Color.web(levelManager.getCurrentLevel().getBoardColorHex()));
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
 
@@ -178,12 +192,91 @@ public class GameView {
         }
 
         drawHead(snek);
+        drawEnemySnake(enemySnake);
         if(obstacle !=null) {
             gc.setFill(obstacle.getColor());
             for (Point point : obstacle.getObstacles()) {
                 gc.fillRect(point.x * game.getMultiplier() * fullScale, point.y * game.getMultiplier() * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
             }
         }
+    }
+
+    private void drawEnemySnake(EnemySnake enemySnake) {
+        if (enemySnake == null || enemySnake.getDead()) {
+            return;
+        }
+        double cellSize = game.getMultiplier() * fullScale;
+        double arc = cellSize * 0.35;
+        double inset = cellSize * 0.08;
+
+        for (Point segment : enemySnake.getBody()) {
+            double x = segment.x * cellSize + inset;
+            double y = segment.y * cellSize + inset;
+            double size = cellSize - 2 * inset;
+            gc.setFill(Color.web("#8e44ad"));
+            gc.fillRoundRect(x, y, size, size, arc, arc);
+            gc.setStroke(Color.web("#5b2c6f"));
+            gc.setLineWidth(Math.max(1.0, fullScale));
+            gc.strokeRoundRect(x, y, size, size, arc, arc);
+        }
+
+        Point head = enemySnake.getHead();
+        double hx = head.x * cellSize + inset * 0.5;
+        double hy = head.y * cellSize + inset * 0.5;
+        double hsize = cellSize - inset;
+        gc.setFill(Color.web("#e74c3c"));
+        gc.fillRoundRect(hx, hy, hsize, hsize, arc, arc);
+        gc.setStroke(Color.web("#922b21"));
+        gc.setLineWidth(Math.max(1.0, fullScale));
+        gc.strokeRoundRect(hx, hy, hsize, hsize, arc, arc);
+
+        drawEnemyEyes(head, enemySnake.getCurrentDirection(), cellSize);
+    }
+
+    private void drawEnemyEyes(Point head, Direction dir, double cellSize) {
+        double baseX = head.x * cellSize;
+        double baseY = head.y * cellSize;
+        double eyeSize = cellSize * 0.24;
+        double pupilSize = cellSize * 0.12;
+
+        double e1x;
+        double e1y;
+        double e2x;
+        double e2y;
+        switch (dir) {
+            case UP -> {
+                e1x = baseX + cellSize * 0.2;
+                e1y = baseY + cellSize * 0.18;
+                e2x = baseX + cellSize * 0.56;
+                e2y = baseY + cellSize * 0.18;
+            }
+            case DOWN -> {
+                e1x = baseX + cellSize * 0.2;
+                e1y = baseY + cellSize * 0.58;
+                e2x = baseX + cellSize * 0.56;
+                e2y = baseY + cellSize * 0.58;
+            }
+            case LEFT -> {
+                e1x = baseX + cellSize * 0.18;
+                e1y = baseY + cellSize * 0.2;
+                e2x = baseX + cellSize * 0.18;
+                e2y = baseY + cellSize * 0.56;
+            }
+            default -> {
+                e1x = baseX + cellSize * 0.58;
+                e1y = baseY + cellSize * 0.2;
+                e2x = baseX + cellSize * 0.58;
+                e2y = baseY + cellSize * 0.56;
+            }
+        }
+
+        gc.setFill(Color.WHITE);
+        gc.fillOval(e1x, e1y, eyeSize, eyeSize);
+        gc.fillOval(e2x, e2y, eyeSize, eyeSize);
+        gc.setFill(Color.BLACK);
+        double offset = (eyeSize - pupilSize) / 2.0;
+        gc.fillOval(e1x + offset, e1y + offset, pupilSize, pupilSize);
+        gc.fillOval(e2x + offset, e2y + offset, pupilSize, pupilSize);
     }
 
     private void drawHead(Snake snek) {

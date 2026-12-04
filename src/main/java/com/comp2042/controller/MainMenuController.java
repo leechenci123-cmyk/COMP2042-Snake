@@ -88,7 +88,7 @@ public class MainMenuController {
         gameScene.setOnKeyPressed(controller::handle);
         gameStage.setOnCloseRequest(event -> controller.stopGameLoop());
 
-        gameView.makeScene(gameScene, snek, coins, obstacle);
+        gameView.makeScene(gameScene, snek, coins, obstacle, controller.getEnemySnake());
         gamePane.getChildren().addAll(
                 gameView.getGridCanvas(),
                 gameView.getScoreLabel(),
