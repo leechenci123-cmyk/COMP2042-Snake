@@ -34,6 +34,7 @@ public class GameView {
     private GraphicsContext gc;
 
     private Label scoreLabel;
+    private Label boostLabel;
     private Label levelBannerLabel;
     private VBox endGameOverlay;
     private Label endGameTitleLabel;
@@ -68,6 +69,11 @@ public class GameView {
         scoreLabel.getStylesheets().add(CSS_PATH);
         scoreLabel.setVisible(true);
         updateScoreLabel();
+
+        boostLabel = new Label("BOOST!");
+        boostLabel.setId("boostLabel");
+        boostLabel.getStylesheets().add(CSS_PATH);
+        boostLabel.setVisible(false);
 
         levelBannerLabel = new Label();
         levelBannerLabel.setId("levelBannerLabel");
@@ -144,12 +150,14 @@ public class GameView {
             endGameTitleLabel.setStyle("-fx-font-size: 46;");
             endGameScoreLabel.setStyle("-fx-font-size: 28;");
             scoreLabel.setStyle("-fx-font-size: 32;");
+            boostLabel.setStyle("-fx-font-size: 28;");
             levelBannerLabel.setStyle("-fx-font-size: 28;");
             levelBannerLabel.setMaxWidth(680);
         } else {
             endGameTitleLabel.setStyle("-fx-font-size: 28;");
             endGameScoreLabel.setStyle("-fx-font-size: 16;");
             scoreLabel.setStyle("-fx-font-size: 16;");
+            boostLabel.setStyle("-fx-font-size: 16;");
             levelBannerLabel.setStyle("-fx-font-size: 16;");
             levelBannerLabel.setMaxWidth(340);
         }
@@ -272,6 +280,10 @@ public class GameView {
         levelBannerLabel.setVisible(false);
     }
 
+    public void setBoostVisible(boolean visible) {
+        boostLabel.setVisible(visible);
+    }
+
     public void updateScoreLabel() {
         LevelConfig level = levelManager.getCurrentLevel();
         scoreLabel.setText("Lv." + level.getLevelNumber()
@@ -285,6 +297,10 @@ public class GameView {
 
     public Label getScoreLabel() {
         return scoreLabel;
+    }
+
+    public Label getBoostLabel() {
+        return boostLabel;
     }
 
     public Label getLevelBannerLabel() {
