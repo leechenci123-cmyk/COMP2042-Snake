@@ -1,19 +1,85 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import java.net.URL?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="backgroundPane" maxHeight="400.0" maxWidth="550.0" minHeight="400.0" minWidth="550.0" prefHeight="400.0" prefWidth="550.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.comp2042.controller.MainMenuController">
+<StackPane id="backgroundPane" maxHeight="460.0" maxWidth="550.0" minHeight="460.0" minWidth="550.0" prefHeight="460.0" prefWidth="550.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.comp2042.controller.MainMenuController">
     <stylesheets>
         <URL value="@styling.css" />
     </stylesheets>
     <children>
-        <Label id="title" alignment="CENTER" contentDisplay="CENTER" layoutY="55.0" prefHeight="35.0" prefWidth="550.0" text="Snake Game" textAlignment="CENTER" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-        <Button fx:id="btn_level1" layoutX="150.0" layoutY="130.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#selectLevel1" prefHeight="40.0" prefWidth="115.0" styleClass="levelBtnSelected" text="Level 1" textFill="WHITE" />
-        <Button fx:id="btn_level2" layoutX="285.0" layoutY="130.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#selectLevel2" prefHeight="40.0" prefWidth="115.0" text="Level 2" textFill="WHITE" />
-        <Label fx:id="lbl_selectedLevel" alignment="CENTER" layoutY="182.0" prefWidth="550.0" styleClass="menuHintLabel" text="Selected: Level 1 (Classic - 50 pts)" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-        <Button fx:id="btn_start" layoutY="225.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
+        <AnchorPane fx:id="mainMenuPane" prefHeight="460.0" prefWidth="550.0">
+            <children>
+                <ImageView fitHeight="70.0" fitWidth="70.0" layoutX="240.0" layoutY="18.0" pickOnBounds="true" preserveRatio="true">
+                    <image>
+                        <Image url="@res/SnakeLogo.png" />
+                    </image>
+                </ImageView>
+                <Label id="title" alignment="CENTER" contentDisplay="CENTER" layoutY="96.0" prefHeight="38.0" prefWidth="550.0" text="Snake Game" textAlignment="CENTER" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+                <Button fx:id="btn_level1" layoutX="150.0" layoutY="154.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#selectLevel1" prefHeight="40.0" prefWidth="115.0" styleClass="levelBtnSelected" text="Level 1" textFill="WHITE" />
+                <Button fx:id="btn_level2" layoutX="285.0" layoutY="154.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#selectLevel2" prefHeight="40.0" prefWidth="115.0" text="Level 2" textFill="WHITE" />
+                <Label fx:id="lbl_selectedLevel" alignment="CENTER" layoutY="206.0" prefWidth="550.0" styleClass="menuHintLabel" text="Lv.1 (Classic) | Normal | Arrows" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+                <Button fx:id="btn_start" layoutY="246.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
+                <Button fx:id="btn_settings" layoutY="300.0" minHeight="40.0" minWidth="140.0" mnemonicParsing="false" onAction="#openSettings" prefHeight="40.0" prefWidth="140.0" styleClass="settingsBtn" text="Settings" textFill="WHITE" AnchorPane.leftAnchor="205.0" />
+                <Label fx:id="lbl_controlsHint" alignment="CENTER" layoutY="368.0" prefWidth="550.0" styleClass="menuSubHintLabel" text="Boost: SPACE | Pause: P | Mute: M | Menu: ESC" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+            </children>
+        </AnchorPane>
+
+        <VBox fx:id="settingsPane" alignment="CENTER" spacing="10.0" visible="false">
+            <padding>
+                <Insets bottom="16.0" left="24.0" right="24.0" top="16.0" />
+            </padding>
+            <children>
+                <Label id="settingsTitle" text="Settings" />
+
+                <Label styleClass="sectionLabel" text="Difficulty" />
+                <HBox alignment="CENTER" spacing="10.0">
+                    <children>
+                        <Button fx:id="btn_easy" mnemonicParsing="false" onAction="#selectEasy" styleClass="settingsChoiceBtn" text="Easy" />
+                        <Button fx:id="btn_normal" mnemonicParsing="false" onAction="#selectNormal" styleClass="settingsChoiceBtn" text="Normal" />
+                        <Button fx:id="btn_hard" mnemonicParsing="false" onAction="#selectHard" styleClass="settingsChoiceBtn" text="Hard" />
+                    </children>
+                </HBox>
+                <Label fx:id="lbl_difficultyDesc" styleClass="menuSubHintLabel" text="Normal: Solid Walls | Balanced AI (75% Dodge)" />
+
+                <HBox alignment="CENTER" spacing="10.0">
+                    <children>
+                        <Label styleClass="sectionLabel" text="Controls" />
+                        <Button fx:id="btn_presetArrows" mnemonicParsing="false" onAction="#applyArrowsPreset" styleClass="presetBtn" text="Arrows" />
+                        <Button fx:id="btn_presetWasd" mnemonicParsing="false" onAction="#applyWasdPreset" styleClass="presetBtn" text="WASD" />
+                    </children>
+                </HBox>
+
+                <HBox alignment="CENTER" spacing="8.0">
+                    <children>
+                        <Button fx:id="btn_keyUp" mnemonicParsing="false" onAction="#startRebindUp" styleClass="keybindBtn" text="Up: UP" />
+                        <Button fx:id="btn_keyDown" mnemonicParsing="false" onAction="#startRebindDown" styleClass="keybindBtn" text="Down: DOWN" />
+                        <Button fx:id="btn_keyLeft" mnemonicParsing="false" onAction="#startRebindLeft" styleClass="keybindBtn" text="Left: LEFT" />
+                    </children>
+                </HBox>
+                <HBox alignment="CENTER" spacing="8.0">
+                    <children>
+                        <Button fx:id="btn_keyRight" mnemonicParsing="false" onAction="#startRebindRight" styleClass="keybindBtn" text="Right: RIGHT" />
+                        <Button fx:id="btn_keyBoost" mnemonicParsing="false" onAction="#startRebindBoost" styleClass="keybindBtn" text="Boost: SPACE" />
+                    </children>
+                </HBox>
+                <Label fx:id="lbl_rebindStatus" styleClass="menuSubHintLabel" text="Click a key button to customize" />
+
+                <HBox alignment="CENTER" spacing="16.0">
+                    <children>
+                        <Button fx:id="btn_soundToggle" mnemonicParsing="false" onAction="#toggleSound" styleClass="overlayBtn" text="Sound: ON" />
+                        <Button fx:id="btn_back" mnemonicParsing="false" onAction="#closeSettings" styleClass="overlayBtnSecondary" text="Back" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
     </children>
-</AnchorPane>
+</StackPane>
