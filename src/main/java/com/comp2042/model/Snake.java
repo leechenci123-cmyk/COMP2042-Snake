@@ -38,6 +38,38 @@ public class Snake {
         this.gy = y;
     }
 
+    protected Snake(int x, int y, Point startHead, List<Point> startBody, boolean noBorder, Obstacle obstacle) {
+        this.obstacle = obstacle;
+        this.noBorder = noBorder;
+        this.gx = x;
+        this.gy = y;
+        resetSegments(startHead, startBody);
+    }
+
+    protected void resetSegments(Point newHead, List<Point> newBody) {
+        this.head.setLocation(newHead);
+        this.body.clear();
+        for (Point segment : newBody) {
+            this.body.add(new Point(segment));
+        }
+    }
+
+    protected void revive() {
+        this.dead = false;
+    }
+
+    protected void setSnakeDir(int angle) {
+        this.snakeDir = angle;
+    }
+
+    protected int getBoardWidth() {
+        return gx;
+    }
+
+    protected int getBoardHeight() {
+        return gy;
+    }
+
     public void move(Direction dir) {
         body.add(new Point(head));
         snakeDir = dir.getRotationAngle();
@@ -115,6 +147,14 @@ public class Snake {
 
     public boolean getDead() {
         return dead;
+    }
+
+    public void kill() {
+        this.dead = true;
+    }
+
+    public boolean occupies(Point point) {
+        return head.equals(point) || body.contains(point);
     }
 
     public void ignoreBorders(boolean ign) {

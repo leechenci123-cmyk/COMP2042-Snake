@@ -2,6 +2,7 @@ package com.comp2042.view;
 
 import com.comp2042.model.Coin;
 import com.comp2042.model.Direction;
+import com.comp2042.model.EnemySnake;
 import com.comp2042.model.Game;
 import com.comp2042.model.LevelConfig;
 import com.comp2042.model.LevelManager;
@@ -58,11 +59,15 @@ public class GameView {
     }
 
     public void makeScene(Scene scene, Snake snek, List<Coin> coins, Obstacle obstacle) {
+        makeScene(scene, snek, coins, obstacle, null);
+    }
+
+    public void makeScene(Scene scene, Snake snek, List<Coin> coins, Obstacle obstacle, EnemySnake enemySnake) {
         gridCanvas = new Canvas(scene.getWidth(), scene.getHeight());
         initX = scene.getWidth();
         initY = scene.getHeight();
         gc = gridCanvas.getGraphicsContext2D();
-        drawGrid(coins, snek, obstacle);
+        drawGrid(coins, snek, obstacle, enemySnake);
 
         scoreLabel = new Label();
         scoreLabel.setId("scoreLabel");
@@ -129,6 +134,11 @@ public class GameView {
     }
 
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, List<Coin> coins) {
+        scaleToFullscreen(fullScreen, primaryStage, obstacle, snek, coins, null);
+    }
+
+    public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle,
+                                  Snake snek, List<Coin> coins, EnemySnake enemySnake) {
         primaryStage.setFullScreen(fullScreen);
 
         double xScaling = Screen.getPrimary().getVisualBounds().getHeight() / initY;
@@ -161,10 +171,14 @@ public class GameView {
             levelBannerLabel.setStyle("-fx-font-size: 16;");
             levelBannerLabel.setMaxWidth(340);
         }
-        drawGrid(coins, snek, obstacle);
+        drawGrid(coins, snek, obstacle, enemySnake);
     }
 
     public void drawGrid(List<Coin> coins, Snake snek, Obstacle obstacle) {
+        drawGrid(coins, snek, obstacle, null);
+    }
+
+    public void drawGrid(List<Coin> coins, Snake snek, Obstacle obstacle, EnemySnake enemySnake) {
         gc.setFill(Color.web(levelManager.getCurrentLevel().getBoardColorHex()));
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
 
@@ -178,12 +192,99 @@ public class GameView {
         }
 
         drawHead(snek);
+        drawEnemySnake(enemySnake);
         if(obstacle !=null) {
             gc.setFill(obstacle.getColor());
             for (Point point : obstacle.getObstacles()) {
                 gc.fillRect(point.x * game.getMultiplier() * fullScale, point.y * game.getMultiplier() * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
             }
         }
+    }
+
+    private void drawEnemySnake(EnemySnake enemySnake) {
+        if (enemySnake == null || enemySnake.getDead()) {
+            return;
+        }
+        List<Point> body = enemySnake.getBody();
+        for (int i = 0; i < body.size(); i++) {
+            drawEnemyBodySegment(enemySnake, body, i);
+        }
+        drawHead(enemySnake);
+    }
+
+    private void drawEnemyBodySegment(EnemySnake enemySnake, List<Point> body, int index) {
+        Point current = body.get(index);
+        Image rotatedImage;
+        SnapshotParameters params = new SnapshotParameters();
+        params.setFill(Color.TRANSPARENT);
+
+        if (body.size() <= 1) {
+            enemySnake.getImageViewTail().setRotate(enemySnake.getSnakeDir());
+            rotatedImage = enemySnake.getImageViewTail().snapshot(params, null);
+        } else if (index == 0) {
+            int rotateTail = computeTailRotation(body.get(0), body.get(1));
+            enemySnake.getImageViewTail().setRotate(rotateTail);
+            rotatedImage = enemySnake.getImageViewTail().snapshot(params, null);
+        } else {
+            Point prev = body.get(index - 1);
+            Point next = (index + 1 < body.size()) ? body.get(index + 1) : enemySnake.getHead();
+            int turnCode = computeTurnCode(prev, current, next);
+            if (turnCode != 0) {
+                enemySnake.getImageViewTurn().setRotate(90 * turnCode);
+                rotatedImage = enemySnake.getImageViewTurn().snapshot(params, null);
+            } else {
+                enemySnake.getImageViewBody().setRotate(enemySnake.getBodyDir(index));
+                rotatedImage = enemySnake.getImageViewBody().snapshot(params, null);
+            }
+        }
+
+        gc.drawImage(rotatedImage, (current.x * game.getMultiplier()) * fullScale,
+                (current.y * game.getMultiplier()) * fullScale,
+                game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
+    }
+
+    private int computeTailRotation(Point tail, Point next) {
+        if (next.x == tail.x && next.y == tail.y - 1) {
+            return 0;
+        } else if (next.x == tail.x && next.y == tail.y + 1) {
+            return 180;
+        } else if (next.x == tail.x - 1 && next.y == tail.y) {
+            return 270;
+        }
+        return 90;
+    }
+
+    private int computeTurnCode(Point prev, Point curr, Point next) {
+        Direction fromDir = directionBetween(prev, curr);
+        Direction toDir = directionBetween(curr, next);
+        if (fromDir == null || toDir == null || fromDir == toDir) {
+            return 0;
+        }
+        if ((fromDir == Direction.LEFT && toDir == Direction.UP) || (fromDir == Direction.DOWN && toDir == Direction.RIGHT)) {
+            return 2;
+        } else if ((fromDir == Direction.LEFT && toDir == Direction.DOWN) || (fromDir == Direction.UP && toDir == Direction.RIGHT)) {
+            return 3;
+        } else if ((fromDir == Direction.RIGHT && toDir == Direction.UP) || (fromDir == Direction.DOWN && toDir == Direction.LEFT)) {
+            return 1;
+        } else if ((fromDir == Direction.UP && toDir == Direction.LEFT) || (fromDir == Direction.RIGHT && toDir == Direction.DOWN)) {
+            return 4;
+        }
+        return 0;
+    }
+
+    private Direction directionBetween(Point from, Point to) {
+        int dx = to.x - from.x;
+        int dy = to.y - from.y;
+        if (dx == 0 && dy == -1) {
+            return Direction.UP;
+        } else if (dx == 0 && dy == 1) {
+            return Direction.DOWN;
+        } else if (dx == -1 && dy == 0) {
+            return Direction.LEFT;
+        } else if (dx == 1 && dy == 0) {
+            return Direction.RIGHT;
+        }
+        return null;
     }
 
     private void drawHead(Snake snek) {
