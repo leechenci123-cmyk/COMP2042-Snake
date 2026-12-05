@@ -1,7 +1,9 @@
 package com.comp2042.controller;
 
 import com.comp2042.Main;
-import com.comp2042.model.*;
+import com.comp2042.model.coin.*;
+import com.comp2042.model.game.*;
+import com.comp2042.model.snake.*;
 import com.comp2042.view.GameView;
 import com.comp2042.view.SoundEffect;
 import com.comp2042.view.SoundManager;

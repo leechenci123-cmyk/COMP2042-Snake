@@ -1,13 +1,13 @@
 package com.comp2042.view;
 
-import com.comp2042.model.Coin;
-import com.comp2042.model.Direction;
-import com.comp2042.model.EnemySnake;
-import com.comp2042.model.Game;
-import com.comp2042.model.LevelConfig;
-import com.comp2042.model.LevelManager;
-import com.comp2042.model.Obstacle;
-import com.comp2042.model.Snake;
+import com.comp2042.model.coin.Coin;
+import com.comp2042.model.game.Game;
+import com.comp2042.model.game.LevelConfig;
+import com.comp2042.model.game.LevelManager;
+import com.comp2042.model.game.Obstacle;
+import com.comp2042.model.snake.Direction;
+import com.comp2042.model.snake.EnemySnake;
+import com.comp2042.model.snake.Snake;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
