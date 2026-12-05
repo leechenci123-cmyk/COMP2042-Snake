@@ -5,9 +5,11 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.io.InputStream;
 
 public class ViewManager {
 
@@ -22,6 +24,7 @@ public class ViewManager {
     }
 
     public void initializeMainMenu() {
+        loadCustomFonts();
         try {
             FXMLLoader loader = new FXMLLoader();
             loader.setLocation(Main.class.getResource("/resources/views/MainMenu.fxml"));
@@ -52,5 +55,20 @@ public class ViewManager {
 
     public Stage getGameStage() {
         return gameStage;
+    }
+
+    private void loadCustomFonts() {
+        loadFontResource("/resources/views/res/SFPixelate.ttf", 18);
+        loadFontResource("/resources/views/res/SFPixelateShaded-Bold.ttf", 40);
+    }
+
+    private void loadFontResource(String resourcePath, double size) {
+        try (InputStream stream = Main.class.getResourceAsStream(resourcePath)) {
+            if (stream != null) {
+                Font.loadFont(stream, size);
+            }
+        } catch (IOException exception) {
+            exception.printStackTrace();
+        }
     }
 }

@@ -53,4 +53,14 @@ class PlayerMovementStrategyTest {
         assertEquals(Direction.LEFT, strategy.getLastDirection());
         assertTrue(strategy.requestDirection(Direction.DOWN), "Strategy should be unlocked after reset");
     }
+
+    @Test
+    void resetWithCustomDirectionSupportsPlayerTwoSpawn() {
+        PlayerMovementStrategy p2Strategy = new PlayerMovementStrategy();
+        p2Strategy.reset(Direction.RIGHT);
+
+        assertEquals(Direction.RIGHT, p2Strategy.getCurrentDirection());
+        assertFalse(p2Strategy.requestDirection(Direction.LEFT), "Should reject 180-degree reversal from RIGHT to LEFT");
+        assertTrue(p2Strategy.requestDirection(Direction.DOWN), "Should allow perpendicular turn from RIGHT to DOWN");
+    }
 }

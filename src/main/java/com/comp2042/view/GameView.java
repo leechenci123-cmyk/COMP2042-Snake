@@ -54,10 +54,15 @@ public class GameView {
     private double initY;
     private double fullScale = 1;
     private boolean fullsize = false;
+    private boolean pvpMode = false;
 
     public GameView(Game game, LevelManager levelManager) {
         this.game = game;
         this.levelManager = levelManager;
+    }
+
+    public void setPvpMode(boolean pvpMode) {
+        this.pvpMode = pvpMode;
     }
 
     public void makeScene(Scene scene, Snake snek, List<Coin> coins, Obstacle obstacle) {
@@ -211,7 +216,7 @@ public class GameView {
             gc.drawImage(coin.getImage(), (coin.getPos().x * game.getMultiplier()) * fullScale, (coin.getPos().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale - 3 * fullScale, game.getMultiplier() * fullScale - 3 * fullScale);
         }
         drawSnake(snek);
-        if (enemySnake != null && !enemySnake.getDead()) {
+        if (enemySnake != null && (pvpMode || !enemySnake.getDead())) {
             drawSnake(enemySnake);
         }
         if (obstacle != null) {
@@ -334,6 +339,13 @@ public class GameView {
         endGameOverlay.setVisible(true);
     }
 
+    public void showCustomEndGame(String title, String scoreSummary, boolean positiveStyle) {
+        endGameTitleLabel.setText(title);
+        endGameTitleLabel.setId(positiveStyle ? "gameWonLabel" : "gameOverLabel");
+        endGameScoreLabel.setText(scoreSummary);
+        endGameOverlay.setVisible(true);
+    }
+
     public void hideEndGameOverlay() {
         endGameOverlay.setVisible(false);
     }
@@ -371,16 +383,16 @@ public class GameView {
                 + " / " + level.getTargetScore());
     }
 
+    public void updatePvpScoreLabel(int p1Score, int p2Score, int targetScore) {
+        scoreLabel.setText("P1: " + p1Score + " | P2: " + p2Score + " (Goal: " + targetScore + ")");
+    }
+
     public Canvas getGridCanvas() {
         return gridCanvas;
     }
 
     public Label getScoreLabel() {
         return scoreLabel;
-    }
-
-    public Label getBoostLabel() {
-        return boostLabel;
     }
 
     public HBox getStatusBar() {

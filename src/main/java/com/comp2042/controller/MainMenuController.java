@@ -36,6 +36,8 @@ public class MainMenuController {
     @FXML
     private Button btn_level2;
     @FXML
+    private Button btn_pvp;
+    @FXML
     private Label lbl_selectedLevel;
     @FXML
     private Label lbl_controlsHint;
@@ -64,6 +66,7 @@ public class MainMenuController {
     private Button btn_soundToggle;
 
     private int selectedLevel = 1;
+    private boolean pvpSelected = false;
     private Difficulty selectedDifficulty = Difficulty.NORMAL;
     private final KeyBindings keyBindings = new KeyBindings();
     private KeyBindings.Action pendingRebindAction = null;
@@ -81,12 +84,21 @@ public class MainMenuController {
     @FXML
     public void selectLevel1() {
         selectedLevel = 1;
+        pvpSelected = false;
         updateMainMenuSummary();
     }
 
     @FXML
     public void selectLevel2() {
         selectedLevel = 2;
+        pvpSelected = false;
+        updateMainMenuSummary();
+    }
+
+    @FXML
+    public void selectPvp() {
+        selectedLevel = 2;
+        pvpSelected = true;
         updateMainMenuSummary();
     }
 
@@ -212,8 +224,14 @@ public class MainMenuController {
     private void updateMainMenuSummary() {
         btn_level1.getStyleClass().remove("levelBtnSelected");
         btn_level2.getStyleClass().remove("levelBtnSelected");
+        btn_pvp.getStyleClass().remove("levelBtnSelected");
         String levelText;
-        if (selectedLevel == 1) {
+        if (pvpSelected) {
+            btn_pvp.getStyleClass().add("levelBtnSelected");
+            lbl_selectedLevel.setText("PvP (Race to 200) | " + selectedDifficulty.getDisplayName());
+            lbl_controlsHint.setText("P1: Arrows | P2: WASD | Pause: P | Mute: M");
+            return;
+        } else if (selectedLevel == 1) {
             btn_level1.getStyleClass().add("levelBtnSelected");
             levelText = "Lv.1 (Classic)";
         } else {
@@ -281,18 +299,18 @@ public class MainMenuController {
 
     private void launchSnake(Stage gameStage) {
         LevelManager levelManager = new LevelManager(selectedLevel);
-        Game game = new Game(X_VALUE, Y_VALUE, POWER_UP, selectedDifficulty);
+        Game game = new Game(X_VALUE, Y_VALUE, !pvpSelected && POWER_UP, selectedDifficulty);
         Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
         obstacle.addFixedObstacles(levelManager.getCurrentLevel().getFixedObstacles());
-        game.decMaxScore(obstacle.getObstacles().size());
 
         Snake snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
         List<Coin> coins = new ArrayList<>();
         coins.add(new Coin(game.getWidth(), game.getHeight(), snek, obstacle));
 
         GameView gameView = new GameView(game, levelManager);
+        gameView.setPvpMode(pvpSelected);
         GameController controller = new GameController(
-                snek, coins, game, gameView, obstacle, levelManager, keyBindings, gameStage
+                snek, coins, game, gameView, obstacle, levelManager, keyBindings, gameStage, pvpSelected
         );
 
         StackPane gamePane = new StackPane();
@@ -302,6 +320,7 @@ public class MainMenuController {
         gameStage.setOnCloseRequest(event -> controller.stopGameLoop());
 
         gameView.makeScene(gameScene, snek, coins, obstacle, controller.getEnemySnake());
+        controller.initPvpOverlayIfNeeded();
         gamePane.getChildren().addAll(
                 gameView.getGridCanvas(),
                 gameView.getScoreLabel(),
@@ -314,17 +333,5 @@ public class MainMenuController {
         StackPane.setAlignment(gameView.getStatusBar(), Pos.TOP_CENTER);
         StackPane.setAlignment(gameView.getLevelBannerLabel(), Pos.CENTER);
         StackPane.setAlignment(gameView.getEndGameOverlay(), Pos.CENTER);
-    }
-
-    public ViewManager getViewManager() {
-        return viewManager;
-    }
-
-    public static int getxValue() {
-        return X_VALUE;
-    }
-
-    public static int getyValue() {
-        return Y_VALUE;
     }
 }

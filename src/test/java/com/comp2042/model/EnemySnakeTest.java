@@ -134,4 +134,14 @@ class EnemySnakeTest {
             assertFalse(obstacle.getObstacles().contains(segment), "Enemy body must not overlap obstacle");
         }
     }
+
+    @Test
+    void safeSpawnSupportsCustomInitialLengthForPvp() {
+        Obstacle obstacle = new Obstacle(20, 20);
+        Snake player = new Snake(20, 20, false, obstacle);
+
+        EnemySnake playerTwo = EnemySnake.spawnSafely(20, 20, obstacle, player, List.of(), 2);
+        assertNotNull(playerTwo, "PvP safe spawn should succeed");
+        assertEquals(2, playerTwo.getLength(), "PvP second snake should start with length 2 to match Player 1");
+    }
 }
