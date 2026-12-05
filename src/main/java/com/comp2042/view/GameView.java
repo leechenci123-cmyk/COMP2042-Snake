@@ -38,6 +38,7 @@ public class GameView {
     private Label scoreLabel;
     private Label boostLabel;
     private Label effectLabel;
+    private Label muteLabel;
     private HBox statusBar;
     private Label levelBannerLabel;
     private VBox endGameOverlay;
@@ -88,7 +89,14 @@ public class GameView {
         effectLabel.setVisible(false);
         effectLabel.setManaged(false);
 
-        statusBar = new HBox(8, boostLabel, effectLabel);
+        boolean muted = SoundManager.getInstance().isMuted();
+        muteLabel = new Label("MUTED");
+        muteLabel.setId("muteLabel");
+        muteLabel.getStylesheets().add(CSS_PATH);
+        muteLabel.setVisible(muted);
+        muteLabel.setManaged(muted);
+
+        statusBar = new HBox(8, boostLabel, effectLabel, muteLabel);
         statusBar.setAlignment(Pos.CENTER);
         statusBar.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         statusBar.setMouseTransparent(true);
@@ -175,6 +183,7 @@ public class GameView {
             scoreLabel.setStyle("-fx-font-size: 32;");
             boostLabel.setStyle("-fx-font-size: 28;");
             effectLabel.setStyle("-fx-font-size: 28;");
+            muteLabel.setStyle("-fx-font-size: 28;");
             levelBannerLabel.setStyle("-fx-font-size: 28;");
             levelBannerLabel.setMaxWidth(680);
         } else {
@@ -183,6 +192,7 @@ public class GameView {
             scoreLabel.setStyle("-fx-font-size: 16;");
             boostLabel.setStyle("-fx-font-size: 16;");
             effectLabel.setStyle("-fx-font-size: 16;");
+            muteLabel.setStyle("-fx-font-size: 16;");
             levelBannerLabel.setStyle("-fx-font-size: 16;");
             levelBannerLabel.setMaxWidth(340);
         }
@@ -347,6 +357,11 @@ public class GameView {
         effectLabel.setText(active ? effectText : "");
         effectLabel.setVisible(active);
         effectLabel.setManaged(active);
+    }
+
+    public void setMutedVisible(boolean muted) {
+        muteLabel.setVisible(muted);
+        muteLabel.setManaged(muted);
     }
 
     public void updateScoreLabel() {
