@@ -46,20 +46,6 @@ class SnakeMovementTest {
     }
 
     @Test
-    void obstacleCollisionMarksDeadWithoutOverlappingHeadOnBody() {
-        Obstacle obstacle = new Obstacle(6, 6);
-        obstacle.addFixedObstacles(List.of(new Point(2, 3)));
-        Snake snake = new Snake(6, 6, false, obstacle);
-
-        snake.move(Direction.LEFT);
-
-        assertTrue(snake.getDead(), "Snake should die when moving into an obstacle");
-        assertEquals(new Point(3, 3), snake.getHead(), "Head should stay at last valid cell on obstacle collision");
-        assertFalse(snake.hitSelf(), "Head must not overlap body on obstacle collision");
-        assertEquals(1, snake.getBody().size(), "Body should not gain an extra segment on obstacle collision");
-    }
-
-    @Test
     void wrapAroundIntoObstacleMarksDead() {
         Obstacle obstacle = new Obstacle(6, 6);
         obstacle.addFixedObstacles(List.of(new Point(5, 3)));
@@ -80,7 +66,7 @@ class SnakeMovementTest {
     }
 
     @Test
-    void fatalCollisionFacesImpactDirectionWithoutOverlappingBody() {
+    void obstacleCollisionFacesImpactDirectionWithoutOverlappingBody() {
         Obstacle obstacle = new Obstacle(6, 6);
         obstacle.addFixedObstacles(List.of(new Point(3, 2)));
         Snake snake = new Snake(6, 6, false, obstacle);
@@ -90,6 +76,7 @@ class SnakeMovementTest {
         assertTrue(snake.getDead(), "Snake should die when turning into obstacle above head");
         assertEquals(Direction.UP.getRotationAngle(), snake.getSnakeDir(), "Head should face impact direction");
         assertEquals(new Point(3, 3), snake.getHead(), "Head should remain at last valid cell");
-        assertFalse(snake.hitSelf(), "Head must not overlap body on fatal collision");
+        assertFalse(snake.hitSelf(), "Head must not overlap body on obstacle collision");
+        assertEquals(1, snake.getBody().size(), "Body should not gain an extra segment on obstacle collision");
     }
 }

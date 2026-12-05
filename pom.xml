@@ -71,6 +71,17 @@
                 <version>3.5.2</version>
             </plugin>
 
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.11.2</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                    <doclint>all</doclint>
+                    <show>protected</show>
+                </configuration>
+            </plugin>
+
             <!-- Lets you run the app with: mvn javafx:run -->
             <plugin>
                 <groupId>org.openjfx</groupId>

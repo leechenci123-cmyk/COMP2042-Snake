@@ -5,27 +5,59 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * AI {@link MovementStrategy} for the Level 2 rival snake.
+ * Filters out immediate hazards (walls, obstacles, self-body, and optionally the player snake)
+ * and greedily picks the safe direction minimizing Manhattan distance to the nearest coin.
+ */
 public class GreedyCoinStrategy implements MovementStrategy {
 
     private Snake rivalSnake;
     private double playerAvoidanceChance = 1.0;
     private final Random random = new Random();
 
+    /**
+     * Creates a greedy AI strategy without an assigned rival snake reference.
+     */
     public GreedyCoinStrategy() {
     }
 
+    /**
+     * Creates a greedy AI strategy aware of the specified rival (player) snake.
+     *
+     * @param rivalSnake the player snake to avoid when dodging is active
+     */
     public GreedyCoinStrategy(Snake rivalSnake) {
         this.rivalSnake = rivalSnake;
     }
 
+    /**
+     * Updates the rival snake reference used during safety checks.
+     *
+     * @param rivalSnake the current player snake instance
+     */
     public void setRivalSnake(Snake rivalSnake) {
         this.rivalSnake = rivalSnake;
     }
 
+    /**
+     * Sets the probability in {@code [0.0, 1.0]} that the AI avoids cells occupied by the player.
+     *
+     * @param playerAvoidanceChance avoidance probability clamped to {@code [0.0, 1.0]}
+     */
     public void setPlayerAvoidanceChance(double playerAvoidanceChance) {
         this.playerAvoidanceChance = Math.max(0.0, Math.min(1.0, playerAvoidanceChance));
     }
 
+    /**
+     * Chooses the safest non-reversing direction moving closest to any active coin.
+     *
+     * @param snake    the AI-controlled snake
+     * @param coins    active coins on the board
+     * @param obstacle board obstacle container
+     * @param game     current game configuration
+     * @return chosen {@link Direction} for the next AI step
+     */
     @Override
     public Direction nextDirection(Snake snake, List<Coin> coins, Obstacle obstacle, Game game) {
         Direction currentDir = (snake instanceof EnemySnake enemy)

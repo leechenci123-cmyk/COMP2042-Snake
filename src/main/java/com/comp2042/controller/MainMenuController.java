@@ -21,6 +21,11 @@ import javafx.stage.Stage;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * FXML controller for the main menu and in-window settings panel.
+ * Handles mode selection (Level 1, Level 2, and local PvP), difficulty configuration,
+ * single-player key rebinding, global audio muting, and launching gameplay sessions.
+ */
 public class MainMenuController {
 
     private static final int X_VALUE = 20;
@@ -75,12 +80,18 @@ public class MainMenuController {
     private Scene gameScene;
     private final ViewManager viewManager = Main.getViewManager();
 
+    /** Default constructor invoked by JavaFX {@code FXMLLoader}. */
+    public MainMenuController() {
+    }
+
+    /** Initializes main menu summary labels and settings controls after FXML injection. */
     @FXML
     public void initialize() {
         updateMainMenuSummary();
         updateSettingsUI();
     }
 
+    /** Selects Level 1 (Classic) as the starting single-player mode. */
     @FXML
     public void selectLevel1() {
         selectedLevel = 1;
@@ -88,6 +99,7 @@ public class MainMenuController {
         updateMainMenuSummary();
     }
 
+    /** Selects Level 2 (Rival Arena) as the starting single-player mode. */
     @FXML
     public void selectLevel2() {
         selectedLevel = 2;
@@ -95,6 +107,7 @@ public class MainMenuController {
         updateMainMenuSummary();
     }
 
+    /** Selects local 2-player PvP mode (race to 200 points). */
     @FXML
     public void selectPvp() {
         selectedLevel = 2;
@@ -102,6 +115,7 @@ public class MainMenuController {
         updateMainMenuSummary();
     }
 
+    /** Switches from the main menu view to the settings panel. */
     @FXML
     public void openSettings() {
         installSettingsKeyFilterIfNeeded();
@@ -113,6 +127,7 @@ public class MainMenuController {
         settingsPane.setVisible(true);
     }
 
+    /** Closes the settings panel and returns to the main menu view. */
     @FXML
     public void closeSettings() {
         pendingRebindAction = null;
@@ -121,24 +136,28 @@ public class MainMenuController {
         updateMainMenuSummary();
     }
 
+    /** Selects {@link Difficulty#EASY}. */
     @FXML
     public void selectEasy() {
         selectedDifficulty = Difficulty.EASY;
         updateSettingsUI();
     }
 
+    /** Selects {@link Difficulty#NORMAL}. */
     @FXML
     public void selectNormal() {
         selectedDifficulty = Difficulty.NORMAL;
         updateSettingsUI();
     }
 
+    /** Selects {@link Difficulty#HARD}. */
     @FXML
     public void selectHard() {
         selectedDifficulty = Difficulty.HARD;
         updateSettingsUI();
     }
 
+    /** Applies the Arrow keys preset to single-player key bindings. */
     @FXML
     public void applyArrowsPreset() {
         pendingRebindAction = null;
@@ -148,6 +167,7 @@ public class MainMenuController {
         updateSettingsUI();
     }
 
+    /** Applies the WASD preset to single-player key bindings. */
     @FXML
     public void applyWasdPreset() {
         pendingRebindAction = null;
@@ -157,31 +177,37 @@ public class MainMenuController {
         updateSettingsUI();
     }
 
+    /** Begins listening for a new key binding for {@link KeyBindings.Action#UP}. */
     @FXML
     public void startRebindUp() {
         beginRebind(KeyBindings.Action.UP);
     }
 
+    /** Begins listening for a new key binding for {@link KeyBindings.Action#DOWN}. */
     @FXML
     public void startRebindDown() {
         beginRebind(KeyBindings.Action.DOWN);
     }
 
+    /** Begins listening for a new key binding for {@link KeyBindings.Action#LEFT}. */
     @FXML
     public void startRebindLeft() {
         beginRebind(KeyBindings.Action.LEFT);
     }
 
+    /** Begins listening for a new key binding for {@link KeyBindings.Action#RIGHT}. */
     @FXML
     public void startRebindRight() {
         beginRebind(KeyBindings.Action.RIGHT);
     }
 
+    /** Begins listening for a new key binding for {@link KeyBindings.Action#BOOST}. */
     @FXML
     public void startRebindBoost() {
         beginRebind(KeyBindings.Action.BOOST);
     }
 
+    /** Toggles global sound mute state and updates the settings sound button label. */
     @FXML
     public void toggleSound() {
         SoundManager.getInstance().toggleMute();
@@ -287,6 +313,7 @@ public class MainMenuController {
         btn_soundToggle.setText(SoundManager.getInstance().isMuted() ? "Sound: OFF" : "Sound: ON");
     }
 
+    /** Initializes a fresh gameplay stage and launches the selected game mode. */
     public void handleStart() {
         viewManager.initGameStage();
 
