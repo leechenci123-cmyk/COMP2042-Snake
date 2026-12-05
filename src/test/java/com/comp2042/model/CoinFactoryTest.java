@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -93,5 +94,39 @@ class CoinFactoryTest {
         Coin missed = snake.ateCoin(coins);
         assertNull(missed, "Snake should return null when no coin is at its head");
         assertEquals(2, snake.getBody().size(), "Snake body size should stay unchanged when not eating");
+    }
+
+    @Test
+    void factoryAvoidsAliveEnemySnakeWhenSpawningCoins() {
+        Game game = new Game(6, 6, true, 'N');
+        Obstacle obstacle = new Obstacle(6, 6);
+        Snake player = new Snake(6, 6, false, obstacle);
+        EnemySnake enemy = new EnemySnake(
+                6,
+                6,
+                new Point(1, 1),
+                List.of(new Point(2, 1), new Point(2, 2), new Point(1, 2)),
+                Direction.LEFT,
+                obstacle
+        );
+        CoinFactory factory = new CoinFactory();
+
+        for (int i = 0; i < 30; i++) {
+            Coin spawned = factory.createCoin(game, player, obstacle, enemy, 0);
+            assertFalse(enemy.occupies(spawned.getPos()), "Spawned coin must not overlap alive enemy snake");
+            assertFalse(player.occupies(spawned.getPos()), "Spawned coin must not overlap player snake");
+        }
+    }
+
+    @Test
+    void coinEffectLabelsReflectPersistentPowerUps() {
+        Obstacle obstacle = new Obstacle(10, 10);
+        Snake snake = new Snake(10, 10, false, obstacle);
+
+        assertNull(new Coin(new Point(0, 0)).getEffectLabel());
+        assertNull(new GoldCoin(10, 10, snake, obstacle).getEffectLabel());
+        assertNull(new SilverCoin(10, 10, snake, obstacle).getEffectLabel());
+        assertEquals("RAINBOW SPEED+", new RainbowCoin(10, 10, snake, obstacle).getEffectLabel());
+        assertEquals("NO BORDER", new BlueCoin(10, 10, snake, obstacle).getEffectLabel());
     }
 }

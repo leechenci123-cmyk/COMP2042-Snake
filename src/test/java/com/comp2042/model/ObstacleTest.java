@@ -52,4 +52,23 @@ class ObstacleTest {
             assertFalse(p.equals(coin.getPos()), "Obstacle should not overlap coin");
         }
     }
+
+    @Test
+    void newObstaclesTerminatesSafelyWhenBoardIsAlmostFull() {
+        int width = 3;
+        int height = 3;
+        Obstacle obstacle = new Obstacle(width, height);
+        Snake snek = new Snake(width, height, false, obstacle);
+        Coin coin = new Coin(width, height, snek, obstacle);
+
+        obstacle.newObstacles(snek, coin, 20);
+
+        Set<Point> uniquePoints = new HashSet<>(obstacle.getObstacles());
+        assertEquals(obstacle.getObstacles().size(), uniquePoints.size(), "Generated obstacles should remain unique");
+        assertTrue(obstacle.getObstacles().size() <= width * height - 3, "Obstacle count should not exceed available free cells");
+        for (Point p : obstacle.getObstacles()) {
+            assertFalse(snek.occupies(p), "Obstacle should not overlap snake");
+            assertFalse(p.equals(coin.getPos()), "Obstacle should not overlap coin");
+        }
+    }
 }
