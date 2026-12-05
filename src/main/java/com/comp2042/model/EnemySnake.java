@@ -10,7 +10,7 @@ import java.util.Set;
 
 public class EnemySnake extends Snake {
 
-    public static final int INITIAL_LENGTH = 4;
+    public static final int INITIAL_LENGTH = 2;
     public static final long RESPAWN_DELAY_MS = 5000L;
 
     private Direction currentDirection;
@@ -35,7 +35,13 @@ public class EnemySnake extends Snake {
     }
 
     public static EnemySnake spawnSafely(int width, int height, Obstacle obstacle, Snake player, List<Coin> coins) {
-        SpawnLayout layout = findSafeSpawn(width, height, obstacle, player, coins);
+        return spawnSafely(width, height, obstacle, player, coins, INITIAL_LENGTH);
+    }
+
+    public static EnemySnake spawnSafely(int width, int height, Obstacle obstacle, Snake player,
+                                         List<Coin> coins, int initialLength) {
+        int length = Math.max(2, initialLength);
+        SpawnLayout layout = findSafeSpawn(width, height, obstacle, player, coins, length);
         if (layout == null) {
             return null;
         }
@@ -71,7 +77,7 @@ public class EnemySnake extends Snake {
         if (!getDead() || nowMillis < respawnAtMillis) {
             return false;
         }
-        SpawnLayout layout = findSafeSpawn(getBoardWidth(), getBoardHeight(), obstacle, player, coins);
+        SpawnLayout layout = findSafeSpawn(getBoardWidth(), getBoardHeight(), obstacle, player, coins, INITIAL_LENGTH);
         if (layout == null) {
             return false;
         }
@@ -117,12 +123,13 @@ public class EnemySnake extends Snake {
         return true;
     }
 
-    private static SpawnLayout findSafeSpawn(int width, int height, Obstacle obstacle, Snake player, List<Coin> coins) {
+    private static SpawnLayout findSafeSpawn(int width, int height, Obstacle obstacle, Snake player,
+                                             List<Coin> coins, int initialLength) {
         List<SpawnLayout> preferred = List.of(
-                buildHorizontalLayout(1, 1, Direction.RIGHT),
-                buildHorizontalLayout(width - 2, 1, Direction.LEFT),
-                buildHorizontalLayout(1, height - 2, Direction.RIGHT),
-                buildHorizontalLayout(width - 2, height - 2, Direction.LEFT)
+                buildHorizontalLayout(1, 1, Direction.RIGHT, initialLength),
+                buildHorizontalLayout(width - 2, 1, Direction.LEFT, initialLength),
+                buildHorizontalLayout(1, height - 2, Direction.RIGHT, initialLength),
+                buildHorizontalLayout(width - 2, height - 2, Direction.LEFT, initialLength)
         );
 
         SpawnLayout best = null;
@@ -141,8 +148,8 @@ public class EnemySnake extends Snake {
         }
 
         for (int y = 0; y < height; y++) {
-            for (int x = 0; x <= width - INITIAL_LENGTH; x++) {
-                SpawnLayout candidate = buildHorizontalLayout(x, y, Direction.RIGHT);
+            for (int x = 0; x <= width - initialLength; x++) {
+                SpawnLayout candidate = buildHorizontalLayout(x, y, Direction.RIGHT, initialLength);
                 if (isLayoutSafe(candidate, width, height, obstacle, player, coins)) {
                     return candidate;
                 }
@@ -151,13 +158,13 @@ public class EnemySnake extends Snake {
         return null;
     }
 
-    private static SpawnLayout buildHorizontalLayout(int tailX, int y, Direction dir) {
+    private static SpawnLayout buildHorizontalLayout(int tailX, int y, Direction dir, int initialLength) {
         List<Point> body = new ArrayList<>();
         int step = dir == Direction.RIGHT ? 1 : -1;
-        for (int i = 0; i < INITIAL_LENGTH - 1; i++) {
+        for (int i = 0; i < initialLength - 1; i++) {
             body.add(new Point(tailX + i * step, y));
         }
-        Point head = new Point(tailX + (INITIAL_LENGTH - 1) * step, y);
+        Point head = new Point(tailX + (initialLength - 1) * step, y);
         return new SpawnLayout(head, body, dir);
     }
 

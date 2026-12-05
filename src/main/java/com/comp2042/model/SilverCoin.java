@@ -22,11 +22,8 @@ public class SilverCoin extends Coin {
     public void applyEffect(Game game, Snake snake, Obstacle obstacle) {
         super.applyEffect(game, snake, obstacle);
         Random rnd = new Random();
-        int oldNum = obstacle.getObstacles().size();
         int maxExtra = Math.max(1, game.getWidth() * game.getHeight() / 20);
         obstacle.newObstacles(snake, this, rnd.nextInt(maxExtra) + 3);
-        int newNum = obstacle.getObstacles().size();
-        game.decMaxScore(newNum - oldNum);
     }
     
 }

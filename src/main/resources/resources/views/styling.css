@@ -6,40 +6,41 @@
 }
 
 .root {
-    -fx-background-color: White;
+    -fx-background-color: #f8faf4;
 }
 
 .button {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 18;
+    -fx-font-size: 16;
     -fx-text-fill: #ffffff;
     -fx-background-image: url("res/btn.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+    -fx-background-size: 100% 100%;
+    -fx-cursor: hand;
 }
 
 .button:pressed {
     -fx-background-image: url("res/btn_pressed.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+    -fx-background-size: 100% 100%;
 }
 
 .startAndQuitBtn {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 18;
+    -fx-font-size: 17;
     -fx-text-fill: #ffffff;
     -fx-background-image: url("res/btn.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+    -fx-background-size: 100% 100%;
 }
 
 .startAndQuitBtn:pressed {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 18;
+    -fx-font-size: 17;
     -fx-text-fill: #000000;
     -fx-background-image: url("res/btn_StartAndQuit_pressed.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+    -fx-background-size: 100% 100%;
 }
 
 .label {
@@ -48,8 +49,10 @@
 }
 
 #title {
-    -fx-font-family: "SF Pixelate Shaded", bold;
-    -fx-font-size: 40;
+    -fx-font-family: "SF Pixelate Shaded";
+    -fx-font-weight: bold;
+    -fx-font-size: 42;
+    -fx-text-fill: #1f2d3d;
 }
 
 #gameOverLabel {
@@ -100,10 +103,18 @@
     -fx-border-radius: 4;
 }
 
+.settingsCard {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #dbe4dc;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
 .menuHintLabel {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 14;
-    -fx-text-fill: #333333;
+    -fx-font-size: 15;
+    -fx-text-fill: #1f2d3d;
 }
 
 #levelBannerLabel {
@@ -134,13 +145,13 @@
 
 .overlayBtn {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 15;
+    -fx-font-size: 16;
     -fx-text-fill: #ffffff;
     -fx-background-image: none;
     -fx-background-color: #2eb872;
     -fx-background-radius: 6;
-    -fx-pref-width: 150;
-    -fx-pref-height: 36;
+    -fx-pref-width: 160;
+    -fx-pref-height: 38;
     -fx-cursor: hand;
 }
 
@@ -151,13 +162,13 @@
 
 .overlayBtnSecondary {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 15;
+    -fx-font-size: 16;
     -fx-text-fill: #ffffff;
     -fx-background-image: none;
     -fx-background-color: #4a5568;
     -fx-background-radius: 6;
-    -fx-pref-width: 150;
-    -fx-pref-height: 36;
+    -fx-pref-width: 160;
+    -fx-pref-height: 38;
     -fx-cursor: hand;
 }
 
@@ -168,46 +179,48 @@
 
 .settingsBtn {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 16;
+    -fx-font-size: 17;
     -fx-text-fill: #ffffff;
     -fx-background-image: url("res/green_button04.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 140 40;
+    -fx-background-size: 100% 100%;
     -fx-cursor: hand;
 }
 
 .settingsBtn:pressed {
     -fx-background-image: url("res/green_button04.png");
-    -fx-background-size: 140 40;
+    -fx-background-size: 100% 100%;
     -fx-opacity: 0.85;
 }
 
 .menuSubHintLabel {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 12;
-    -fx-text-fill: #555555;
+    -fx-font-size: 14;
+    -fx-text-fill: #475569;
 }
 
 #settingsTitle {
-    -fx-font-family: "SF Pixelate Shaded", bold;
-    -fx-font-size: 30;
+    -fx-font-family: "SF Pixelate Shaded";
+    -fx-font-weight: bold;
+    -fx-font-size: 34;
+    -fx-text-fill: #1f2d3d;
 }
 
 .sectionLabel {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 16;
+    -fx-font-size: 17;
     -fx-text-fill: #1f2d3d;
 }
 
 .settingsChoiceBtn {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 13;
+    -fx-font-size: 15;
     -fx-text-fill: #ffffff;
     -fx-background-image: none;
     -fx-background-color: #64748b;
     -fx-background-radius: 6;
-    -fx-pref-width: 110;
-    -fx-pref-height: 32;
+    -fx-pref-width: 128;
+    -fx-pref-height: 36;
     -fx-cursor: hand;
 }
 
@@ -225,13 +238,13 @@
 
 .presetBtn {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 12;
+    -fx-font-size: 14;
     -fx-text-fill: #ffffff;
     -fx-background-image: none;
     -fx-background-color: #3b82f6;
     -fx-background-radius: 5;
-    -fx-pref-width: 90;
-    -fx-pref-height: 28;
+    -fx-pref-width: 106;
+    -fx-pref-height: 32;
     -fx-cursor: hand;
 }
 
@@ -242,20 +255,36 @@
 
 .keybindBtn {
     -fx-font-family: "SF Pixelate";
-    -fx-font-size: 12;
+    -fx-font-size: 14;
     -fx-text-fill: #1f2d3d;
     -fx-background-image: none;
-    -fx-background-color: #e2e8f0;
-    -fx-border-color: #94a3b8;
+    -fx-background-color: #eef2f6;
+    -fx-border-color: #cbd5e1;
     -fx-border-width: 1.5;
-    -fx-border-radius: 5;
-    -fx-background-radius: 5;
-    -fx-pref-width: 155;
-    -fx-pref-height: 32;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-pref-width: 162;
+    -fx-pref-height: 36;
     -fx-cursor: hand;
 }
 
-.keybindBtn:pressed {
+.keybindBtnWide {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 14;
+    -fx-text-fill: #1f2d3d;
+    -fx-background-image: none;
+    -fx-background-color: #eef2f6;
+    -fx-border-color: #cbd5e1;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-pref-width: 196;
+    -fx-pref-height: 36;
+    -fx-cursor: hand;
+}
+
+.keybindBtn:pressed,
+.keybindBtnWide:pressed {
     -fx-background-image: none;
     -fx-background-color: #cbd5e1;
 }

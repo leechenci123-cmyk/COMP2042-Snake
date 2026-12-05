@@ -18,6 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GameController {
+    private static final int PVP_TARGET_SCORE = 200;
+    private static final int PVP_INITIAL_LENGTH = 2;
+
     private Snake snek;
     private EnemySnake enemySnake;
     private List<Coin> coins;
@@ -27,16 +30,25 @@ public class GameController {
     private final Obstacle obstacle;
     private final LevelManager levelManager;
     private final KeyBindings keyBindings;
+    private final boolean pvpMode;
     private final CoinFactory coinFactory = new CoinFactory();
     private final PlayerMovementStrategy movementStrategy = new PlayerMovementStrategy();
+    private final PlayerMovementStrategy p2MovementStrategy = new PlayerMovementStrategy();
     private final GreedyCoinStrategy enemyStrategy = new GreedyCoinStrategy();
     private final SpeedBoost speedBoost = new SpeedBoost();
     private double coinSpeedBonus = 0;
     private double enemyStepProgress = 0;
+    private int player2Score = 0;
     private boolean gameWon = false;
 
     public GameController(Snake snek, List<Coin> coins, Game game, GameView gameView,
                           Obstacle obstacle, LevelManager levelManager, KeyBindings keyBindings, Stage stage) {
+        this(snek, coins, game, gameView, obstacle, levelManager, keyBindings, stage, false);
+    }
+
+    public GameController(Snake snek, List<Coin> coins, Game game, GameView gameView,
+                          Obstacle obstacle, LevelManager levelManager, KeyBindings keyBindings,
+                          Stage stage, boolean pvpMode) {
         this.snek = snek;
         this.coins = coins;
         this.gameView = gameView;
@@ -45,6 +57,7 @@ public class GameController {
         this.levelManager = levelManager;
         this.keyBindings = keyBindings != null ? keyBindings : new KeyBindings();
         this.stage = stage;
+        this.pvpMode = pvpMode;
 
         syncEnemyForCurrentLevel();
 
@@ -55,6 +68,13 @@ public class GameController {
         gameView.setOnMainMenu(this::returnToMainMenu);
     }
 
+    public void initPvpOverlayIfNeeded() {
+        if (pvpMode) {
+            gameView.updatePvpScoreLabel(game.getScorePoints(), player2Score, PVP_TARGET_SCORE);
+            gameView.showLevelBanner("PvP Race to " + PVP_TARGET_SCORE + "!\nP1 (Green): Arrows | P2 (Red): WASD");
+        }
+    }
+
     public EnemySnake getEnemySnake() {
         return enemySnake;
     }
@@ -63,6 +83,10 @@ public class GameController {
 
     private void onTick() {
         if (snek.getDead() || gameWon) {
+            return;
+        }
+        if (pvpMode) {
+            onPvpTick();
             return;
         }
 
@@ -89,7 +113,6 @@ public class GameController {
             if (eatenCoin != null) {
                 coins.remove(eatenCoin);
                 powerCoin(eatenCoin);
-                game.incScore();
                 gameView.updateScoreLabel();
 
                 if (levelManager.shouldAdvance(game.getScorePoints())) {
@@ -98,7 +121,7 @@ public class GameController {
                     return;
                 }
 
-                if (game.gameWon() || levelManager.isFinalLevelWon(game.getScorePoints())) {
+                if (levelManager.isFinalLevelWon(game.getScorePoints())) {
                     gameWon = true;
                     SoundManager.getInstance().play(SoundEffect.GAME_WIN);
                     clearBoostState();
@@ -182,28 +205,163 @@ public class GameController {
         }
     }
 
+    private void onPvpTick() {
+        MovementStrategy secondStrategy = p2MovementStrategy;
+        Direction p1Dir = movementStrategy.nextDirection(snek, coins, obstacle, game);
+        Direction p2Dir = secondStrategy.nextDirection(enemySnake, coins, obstacle, game);
+
+        Point p1Next = snek.peekNextHead(p1Dir);
+        Point p2Next = enemySnake.peekNextHead(p2Dir);
+
+        boolean headOn = p1Next.equals(p2Next)
+                || (p1Next.equals(enemySnake.getHead()) && p2Next.equals(snek.getHead()));
+        if (headOn) {
+            snek.face(p1Dir);
+            enemySnake.face(p2Dir);
+            finishPvpMatch("DRAW!", false);
+            return;
+        }
+
+        boolean p1HitsP2 = enemySnake.occupies(p1Next);
+        boolean p2HitsP1 = snek.occupies(p2Next);
+
+        if (p1HitsP2) {
+            snek.face(p1Dir);
+            snek.kill();
+        } else {
+            snek.move(p1Dir);
+        }
+
+        if (p2HitsP1) {
+            enemySnake.face(p2Dir);
+            enemySnake.kill();
+        } else {
+            enemySnake.move(p2Dir);
+        }
+
+        if (snek.getDead() && enemySnake.getDead()) {
+            finishPvpMatch("DRAW!", false);
+            return;
+        }
+        if (snek.getDead()) {
+            trimTailIfNotOnCoin(enemySnake);
+            finishPvpMatch("PLAYER 2 WINS!", true);
+            return;
+        }
+        if (enemySnake.getDead()) {
+            trimTailIfNotOnCoin(snek);
+            finishPvpMatch("PLAYER 1 WINS!", true);
+            return;
+        }
+
+        Coin p1Eaten = snek.ateCoin(coins);
+        if (p1Eaten != null) {
+            coins.remove(p1Eaten);
+            game.addPoints(p1Eaten.getPoints());
+            SoundManager.getInstance().play(SoundEffect.COIN);
+        }
+
+        Coin p2Eaten = enemySnake.ateCoin(coins);
+        if (p2Eaten != null) {
+            coins.remove(p2Eaten);
+            player2Score += p2Eaten.getPoints();
+            SoundManager.getInstance().play(SoundEffect.COIN);
+        }
+
+        if (coins.isEmpty()) {
+            spawnNewCoin();
+        }
+
+        gameView.drawGrid(coins, snek, obstacle, enemySnake);
+        gameView.updatePvpScoreLabel(game.getScorePoints(), player2Score, PVP_TARGET_SCORE);
+
+        if (game.getScorePoints() >= PVP_TARGET_SCORE && player2Score >= PVP_TARGET_SCORE) {
+            finishPvpMatch("DRAW!", false);
+        } else if (game.getScorePoints() >= PVP_TARGET_SCORE) {
+            finishPvpMatch("PLAYER 1 WINS!", true);
+        } else if (player2Score >= PVP_TARGET_SCORE) {
+            finishPvpMatch("PLAYER 2 WINS!", true);
+        }
+    }
+
+    private void trimTailIfNotOnCoin(Snake snake) {
+        for (Coin coin : coins) {
+            if (snake.getHead().equals(coin.getPos())) {
+                return;
+            }
+        }
+        snake.shrinkTail();
+    }
+
+    private void finishPvpMatch(String title, boolean hasWinner) {
+        gameWon = true;
+        SoundManager.getInstance().play(hasWinner ? SoundEffect.GAME_WIN : SoundEffect.GAME_OVER);
+        clearBoostState();
+        animation.stop();
+        gameView.drawGrid(coins, snek, obstacle, enemySnake);
+        gameView.updatePvpScoreLabel(game.getScorePoints(), player2Score, PVP_TARGET_SCORE);
+        gameView.showCustomEndGame(title, "P1: " + game.getScorePoints() + " | P2: " + player2Score, hasWinner);
+    }
+
+    private Direction mapArrowKey(KeyCode code) {
+        return switch (code) {
+            case UP -> Direction.UP;
+            case DOWN -> Direction.DOWN;
+            case LEFT -> Direction.LEFT;
+            case RIGHT -> Direction.RIGHT;
+            default -> null;
+        };
+    }
+
+    private Direction mapWasdKey(KeyCode code) {
+        return switch (code) {
+            case W -> Direction.UP;
+            case S -> Direction.DOWN;
+            case A -> Direction.LEFT;
+            case D -> Direction.RIGHT;
+            default -> null;
+        };
+    }
+
     public void handle(KeyEvent event) {
         if (event.getCode().equals(KeyCode.SPACE) && (snek.getDead() || gameWon)) {
             reset();
             return;
         }
 
-        Direction requestedDirection = keyBindings.toDirection(event.getCode());
-        if (requestedDirection != null && !snek.getDead() && !gameWon) {
-            gameView.hideLevelBanner();
-            animation.play();
-            movementStrategy.requestDirection(requestedDirection);
-        }
+        if (pvpMode) {
+            if (!snek.getDead() && !gameWon) {
+                Direction p1Dir = mapArrowKey(event.getCode());
+                if (p1Dir != null) {
+                    gameView.hideLevelBanner();
+                    animation.play();
+                    movementStrategy.requestDirection(p1Dir);
+                }
+                Direction p2Dir = mapWasdKey(event.getCode());
+                if (p2Dir != null) {
+                    gameView.hideLevelBanner();
+                    animation.play();
+                    p2MovementStrategy.requestDirection(p2Dir);
+                }
+            }
+        } else {
+            Direction requestedDirection = keyBindings.toDirection(event.getCode());
+            if (requestedDirection != null && !snek.getDead() && !gameWon) {
+                gameView.hideLevelBanner();
+                animation.play();
+                movementStrategy.requestDirection(requestedDirection);
+            }
 
-        if (keyBindings.isBoostKey(event.getCode())
-                && !snek.getDead()
-                && !gameWon
-                && animation.getStatus() == Animation.Status.RUNNING) {
-            if (speedBoost.tryActivate(snek)) {
-                SoundManager.getInstance().play(SoundEffect.BOOST);
-                updateAnimationRate();
-                gameView.setBoostVisible(true);
-                gameView.drawGrid(coins, snek, obstacle, enemySnake);
+            if (keyBindings.isBoostKey(event.getCode())
+                    && !snek.getDead()
+                    && !gameWon
+                    && animation.getStatus() == Animation.Status.RUNNING) {
+                if (speedBoost.tryActivate(snek)) {
+                    SoundManager.getInstance().play(SoundEffect.BOOST);
+                    updateAnimationRate();
+                    gameView.setBoostVisible(true);
+                    gameView.drawGrid(coins, snek, obstacle, enemySnake);
+                }
             }
         }
 
@@ -260,8 +418,13 @@ public class GameController {
         enemyStepProgress = 0;
         enemyStrategy.setRivalSnake(snek);
         enemyStrategy.setPlayerAvoidanceChance(game.getDifficulty().getEnemyDodgeChance());
-        if (levelManager.getCurrentLevel().isEnemyEnabled()) {
-            enemySnake = EnemySnake.spawnSafely(game.getWidth(), game.getHeight(), obstacle, snek, coins);
+        if (pvpMode || levelManager.getCurrentLevel().isEnemyEnabled()) {
+            int spawnLength = pvpMode ? PVP_INITIAL_LENGTH : EnemySnake.INITIAL_LENGTH;
+            enemySnake = EnemySnake.spawnSafely(game.getWidth(), game.getHeight(), obstacle, snek, coins, spawnLength);
+            if (pvpMode && enemySnake != null) {
+                enemySnake.ignoreBorders(game.isNoBorder());
+                p2MovementStrategy.reset(enemySnake.getCurrentDirection());
+            }
         } else {
             enemySnake = null;
         }
@@ -294,12 +457,12 @@ public class GameController {
         animation.stop();
 
         gameWon = false;
+        player2Score = 0;
         clearBoostState();
         levelManager.resetToStartingLevel();
         game.resetScore();
         obstacle.reset();
         obstacle.addFixedObstacles(levelManager.getCurrentLevel().getFixedObstacles());
-        game.decMaxScore(obstacle.getObstacles().size());
 
         snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
         coins = new ArrayList<>();
@@ -310,7 +473,11 @@ public class GameController {
         movementStrategy.reset();
         gameView.hideEndGameOverlay();
         gameView.hideLevelBanner();
-        gameView.updateScoreLabel();
+        if (pvpMode) {
+            initPvpOverlayIfNeeded();
+        } else {
+            gameView.updateScoreLabel();
+        }
         gameView.drawGrid(coins, snek, obstacle, enemySnake);
     }
 

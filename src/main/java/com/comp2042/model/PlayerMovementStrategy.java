@@ -24,8 +24,13 @@ public class PlayerMovementStrategy implements MovementStrategy {
     }
 
     public void reset() {
-        currentDirection = Direction.LEFT;
-        lastDirection = Direction.LEFT;
+        reset(Direction.LEFT);
+    }
+
+    public void reset(Direction initialDirection) {
+        Direction start = initialDirection != null ? initialDirection : Direction.LEFT;
+        currentDirection = start;
+        lastDirection = start;
         turnLocked = false;
     }
 

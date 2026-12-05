@@ -1,46 +1,40 @@
 package com.comp2042.model;
 
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class GameTest {
 
     @Test
-    void decMaxScoreReducesWinTargetByExactObstacleCount() {
-        // Arrange: 4x4 board -> initial maxScore is 4 * 4 - 2 = 14
-        Game game = new Game(4, 4, true, 'N');
+    void addPointsAndResetScoreManageSingleScoreState() {
+        Game game = new Game(20, 20, true, Difficulty.NORMAL);
+        assertEquals(0, game.getScorePoints());
 
-        // Act: deduct 4 cells for new obstacles -> expected maxScore = 10
-        game.decMaxScore(4);
+        game.addPoints(15);
+        game.addPoints(20);
+        assertEquals(35, game.getScorePoints(), "addPoints should accumulate scorePoints");
 
-        // Assert: not won at 9, won at 10
-        for (int i = 0; i < 9; i++) {
-            game.incScore();
-        }
-        assertFalse(game.gameWon(), "Game should not be won after 9 coins");
-
-        game.incScore();
-        assertTrue(game.gameWon(), "Game should be won after 10 coins");
+        game.resetScore();
+        assertEquals(0, game.getScorePoints(), "resetScore should restore scorePoints to 0");
     }
 
     @Test
-    void resetScoreRestoresOriginalMaxScore() {
-        // Arrange: 4x4 board (initial maxScore = 14), reduced to 10 by obstacles
-        Game game = new Game(4, 4, true, 'N');
-        game.decMaxScore(4);
-        game.incScore();
+    void difficultyConfigAppliesSpeedAndBorderRules() {
+        Game easy = new Game(20, 20, true, Difficulty.EASY);
+        Game hard = new Game(20, 20, false, Difficulty.HARD);
 
-        // Act: reset score for a new game
-        game.resetScore();
+        assertTrue(easy.isNoBorder(), "Easy difficulty should enable wrap-around borders");
+        assertFalse(hard.isNoBorder(), "Hard difficulty should use solid borders");
+        assertTrue(hard.getSpeed() > easy.getSpeed(), "Hard difficulty should move faster than Easy");
+    }
 
-        // Assert: maxScore should be restored to 14 (not left at 10)
-        for (int i = 0; i < 13; i++) {
-            game.incScore();
-        }
-        assertFalse(game.gameWon(), "Game should not be won after 13 coins following reset");
+    @Test
+    void boardHeightSelectsAppropriateCellMultiplier() {
+        Game standardBoard = new Game(20, 20, true, 'N');
+        Game largeBoard = new Game(60, 60, true, 'N');
 
-        game.incScore();
-        assertTrue(game.gameWon(), "Game should be won after 14 coins following reset");
+        assertEquals(20.0, standardBoard.getMultiplier(), "Standard boards should use 20px cells");
+        assertEquals(10.0, largeBoard.getMultiplier(), "Boards taller than 50 rows should use 10px cells");
     }
 }
