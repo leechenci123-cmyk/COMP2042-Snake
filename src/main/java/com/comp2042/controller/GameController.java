@@ -183,6 +183,11 @@ public class GameController {
     }
 
     public void handle(KeyEvent event) {
+        if (event.getCode().equals(KeyCode.SPACE) && (snek.getDead() || gameWon)) {
+            reset();
+            return;
+        }
+
         Direction requestedDirection = keyBindings.toDirection(event.getCode());
         if (requestedDirection != null && !snek.getDead() && !gameWon) {
             gameView.hideLevelBanner();
@@ -204,6 +209,7 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.M)) {
             SoundManager.getInstance().toggleMute();
+            gameView.setMutedVisible(SoundManager.getInstance().isMuted());
         }
 
         if (event.getCode().equals(KeyCode.P) && !snek.getDead() && !gameWon) {
