@@ -11,6 +11,10 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.io.InputStream;
 
+/**
+ * Manages the application's JavaFX stages (main menu and game window) and registers
+ * bundled retro pixel fonts before loading FXML layouts.
+ */
 public class ViewManager {
 
     private Stage primaryStage = new Stage();
@@ -20,9 +24,15 @@ public class ViewManager {
 
     private Image snakeLogo = new Image("resources/views/res/SnakeLogoWhite.png");
 
+    /**
+     * Constructs a new {@link ViewManager}.
+     */
     public ViewManager() {
     }
 
+    /**
+     * Loads custom pixel fonts, initializes the main menu FXML scene, and displays the primary stage.
+     */
     public void initializeMainMenu() {
         loadCustomFonts();
         try {
@@ -42,10 +52,18 @@ public class ViewManager {
         primaryStage.show();
     }
 
+    /**
+     * Returns the primary stage hosting the main menu and settings view.
+     *
+     * @return primary JavaFX {@link Stage}
+     */
     public Stage getPrimaryStage() {
         return primaryStage;
     }
 
+    /**
+     * Creates and configures a fresh non-resizable stage for a gameplay session.
+     */
     public void initGameStage() {
         gameStage = new Stage();
         gameStage.setTitle("Snake Game");
@@ -53,6 +71,11 @@ public class ViewManager {
         gameStage.setResizable(false);
     }
 
+    /**
+     * Returns the active gameplay window stage.
+     *
+     * @return game JavaFX {@link Stage}
+     */
     public Stage getGameStage() {
         return gameStage;
     }

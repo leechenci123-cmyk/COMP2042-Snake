@@ -28,6 +28,11 @@ import javafx.stage.Stage;
 import java.awt.*;
 import java.util.List;
 
+/**
+ * JavaFX view layer responsible for rendering the game canvas (board, coins, obstacles,
+ * and stateless sprite-based snakes), top status pills, HUD score label, level banner,
+ * fullscreen scaling, and end-game overlay controls.
+ */
 public class GameView {
 
     private static final String CSS_PATH = "resources/views/styling.css";
@@ -56,19 +61,47 @@ public class GameView {
     private boolean fullsize = false;
     private boolean pvpMode = false;
 
+    /**
+     * Constructs a {@link GameView} bound to the given game configuration and level manager.
+     *
+     * @param game         current game configuration and score model
+     * @param levelManager level progression manager providing board themes and targets
+     */
     public GameView(Game game, LevelManager levelManager) {
         this.game = game;
         this.levelManager = levelManager;
     }
 
+    /**
+     * Configures whether the view is rendering a local PvP match (keeping both snakes visible on death).
+     *
+     * @param pvpMode {@code true} for PvP mode; {@code false} for single-player
+     */
     public void setPvpMode(boolean pvpMode) {
         this.pvpMode = pvpMode;
     }
 
+    /**
+     * Initializes the canvas and HUD nodes for a single-snake scene.
+     *
+     * @param scene    target gameplay {@link Scene}
+     * @param snek     player snake
+     * @param coins    active coins
+     * @param obstacle board obstacles
+     */
     public void makeScene(Scene scene, Snake snek, List<Coin> coins, Obstacle obstacle) {
         makeScene(scene, snek, coins, obstacle, null);
     }
 
+    /**
+     * Initializes the canvas, status bar, banners, and end-game overlay for a gameplay scene.
+     *
+     * @param scene      target gameplay {@link Scene}
+     * @param snek       player snake
+     * @param coins      active coins
+     * @param obstacle   board obstacles
+     * @param enemySnake optional AI rival or Player 2 snake
+     */
     public void makeScene(Scene scene, Snake snek, List<Coin> coins, Obstacle obstacle, EnemySnake enemySnake) {
         gridCanvas = new Canvas(scene.getWidth(), scene.getHeight());
         initX = scene.getWidth();
@@ -151,18 +184,47 @@ public class GameView {
         endGameOverlay.setVisible(false);
     }
 
+    /**
+     * Registers the callback invoked when the Restart button on the end-game overlay is clicked.
+     *
+     * @param onRestart restart action callback
+     */
     public void setOnRestart(Runnable onRestart) {
         this.onRestart = onRestart;
     }
 
+    /**
+     * Registers the callback invoked when the Main Menu button on the end-game overlay is clicked.
+     *
+     * @param onMainMenu return-to-menu action callback
+     */
     public void setOnMainMenu(Runnable onMainMenu) {
         this.onMainMenu = onMainMenu;
     }
 
+    /**
+     * Toggles fullscreen scaling for a single-snake scene.
+     *
+     * @param fullScreen   {@code true} to enter fullscreen; {@code false} to restore windowed size
+     * @param primaryStage gameplay stage
+     * @param obstacle     board obstacles
+     * @param snek         player snake
+     * @param coins        active coins
+     */
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, List<Coin> coins) {
         scaleToFullscreen(fullScreen, primaryStage, obstacle, snek, coins, null);
     }
 
+    /**
+     * Toggles fullscreen scaling, resizing the canvas and HUD fonts and redrawing the board.
+     *
+     * @param fullScreen   {@code true} to enter fullscreen; {@code false} to restore windowed size
+     * @param primaryStage gameplay stage
+     * @param obstacle     board obstacles
+     * @param snek         player snake
+     * @param coins        active coins
+     * @param enemySnake   optional rival or Player 2 snake
+     */
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle,
                                   Snake snek, List<Coin> coins, EnemySnake enemySnake) {
         primaryStage.setFullScreen(fullScreen);
@@ -204,10 +266,25 @@ public class GameView {
         drawGrid(coins, snek, obstacle, enemySnake);
     }
 
+    /**
+     * Redraws the board background, coins, player snake, and obstacles.
+     *
+     * @param coins    active coins
+     * @param snek     player snake
+     * @param obstacle board obstacles (may be {@code null})
+     */
     public void drawGrid(List<Coin> coins, Snake snek, Obstacle obstacle) {
         drawGrid(coins, snek, obstacle, null);
     }
 
+    /**
+     * Redraws the entire board frame including coins, player snake, optional rival/Player 2 snake, and obstacles.
+     *
+     * @param coins      active coins
+     * @param snek       player snake
+     * @param obstacle   board obstacles (may be {@code null})
+     * @param enemySnake optional rival AI or Player 2 snake
+     */
     public void drawGrid(List<Coin> coins, Snake snek, Obstacle obstacle, EnemySnake enemySnake) {
         gc.setFill(Color.web(levelManager.getCurrentLevel().getBoardColorHex()));
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
@@ -325,6 +402,7 @@ public class GameView {
         gc.drawImage(rotatedImage, (snek.getHead().x * game.getMultiplier()) * fullScale, (snek.getHead().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
     }
 
+    /** Displays the standard single-player Game Over overlay with the final score. */
     public void showGameOver() {
         endGameTitleLabel.setText("GAME OVER");
         endGameTitleLabel.setId("gameOverLabel");
@@ -332,6 +410,7 @@ public class GameView {
         endGameOverlay.setVisible(true);
     }
 
+    /** Displays the standard single-player victory overlay with the final score. */
     public void showGameWon() {
         endGameTitleLabel.setText("YOU WON!");
         endGameTitleLabel.setId("gameWonLabel");
@@ -339,6 +418,13 @@ public class GameView {
         endGameOverlay.setVisible(true);
     }
 
+    /**
+     * Displays the end-game overlay with custom title, score summary, and styling (used for PvP results).
+     *
+     * @param title         headline text (e.g., {@code "PLAYER 1 WINS!"} or {@code "DRAW!"})
+     * @param scoreSummary  score breakdown line
+     * @param positiveStyle {@code true} for victory styling; {@code false} for neutral/defeat styling
+     */
     public void showCustomEndGame(String title, String scoreSummary, boolean positiveStyle) {
         endGameTitleLabel.setText(title);
         endGameTitleLabel.setId(positiveStyle ? "gameWonLabel" : "gameOverLabel");
@@ -346,24 +432,41 @@ public class GameView {
         endGameOverlay.setVisible(true);
     }
 
+    /** Hides the end-game overlay. */
     public void hideEndGameOverlay() {
         endGameOverlay.setVisible(false);
     }
 
+    /**
+     * Shows the centered transition or match-start banner with the given message.
+     *
+     * @param message banner text to display
+     */
     public void showLevelBanner(String message) {
         levelBannerLabel.setText(message);
         levelBannerLabel.setVisible(true);
     }
 
+    /** Hides the centered level/match banner. */
     public void hideLevelBanner() {
         levelBannerLabel.setVisible(false);
     }
 
+    /**
+     * Shows or hides the top {@code BOOST!} status pill while keeping layout centered.
+     *
+     * @param visible {@code true} to display; {@code false} to hide and collapse
+     */
     public void setBoostVisible(boolean visible) {
         boostLabel.setVisible(visible);
         boostLabel.setManaged(visible);
     }
 
+    /**
+     * Updates the top power-up status pill text, hiding it when {@code effectText} is {@code null} or blank.
+     *
+     * @param effectText active coin effect label, or {@code null} to clear
+     */
     public void setCoinEffect(String effectText) {
         boolean active = effectText != null && !effectText.isEmpty();
         effectLabel.setText(active ? effectText : "");
@@ -371,11 +474,17 @@ public class GameView {
         effectLabel.setManaged(active);
     }
 
+    /**
+     * Shows or hides the top {@code MUTED} status pill.
+     *
+     * @param muted {@code true} to show the mute badge; {@code false} to hide it
+     */
     public void setMutedVisible(boolean muted) {
         muteLabel.setVisible(muted);
         muteLabel.setManaged(muted);
     }
 
+    /** Refreshes the bottom score HUD for single-player level progression. */
     public void updateScoreLabel() {
         LevelConfig level = levelManager.getCurrentLevel();
         scoreLabel.setText("Lv." + level.getLevelNumber()
@@ -383,26 +492,58 @@ public class GameView {
                 + " / " + level.getTargetScore());
     }
 
+    /**
+     * Refreshes the bottom score HUD for a local PvP match.
+     *
+     * @param p1Score     Player 1 score
+     * @param p2Score     Player 2 score
+     * @param targetScore score required to win the race
+     */
     public void updatePvpScoreLabel(int p1Score, int p2Score, int targetScore) {
         scoreLabel.setText("P1: " + p1Score + " | P2: " + p2Score + " (Goal: " + targetScore + ")");
     }
 
+    /**
+     * Returns the main grid {@link Canvas}.
+     *
+     * @return grid canvas
+     */
     public Canvas getGridCanvas() {
         return gridCanvas;
     }
 
+    /**
+     * Returns the bottom score {@link Label}.
+     *
+     * @return score label
+     */
     public Label getScoreLabel() {
         return scoreLabel;
     }
 
+    /**
+     * Returns the top status pill {@link HBox} containing boost, coin effect, and mute badges.
+     *
+     * @return top status bar container
+     */
     public HBox getStatusBar() {
         return statusBar;
     }
 
+    /**
+     * Returns the centered level/match banner {@link Label}.
+     *
+     * @return level banner label
+     */
     public Label getLevelBannerLabel() {
         return levelBannerLabel;
     }
 
+    /**
+     * Returns the end-game overlay {@link VBox}.
+     *
+     * @return end-game overlay container
+     */
     public VBox getEndGameOverlay() {
         return endGameOverlay;
     }

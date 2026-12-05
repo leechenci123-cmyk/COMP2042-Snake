@@ -4,6 +4,10 @@ import javafx.scene.media.AudioClip;
 
 import java.net.URL;
 
+/**
+ * Singleton audio manager responsible for playing pitch-shifted {@link SoundEffect}
+ * cues from the bundled {@code coinSound.wav} resource and managing global mute state.
+ */
 public class SoundManager {
 
     private static final String COIN_SOUND_RESOURCE = "/resources/views/res/coinSound.wav";
@@ -17,6 +21,11 @@ public class SoundManager {
         loadCoinClip();
     }
 
+    /**
+     * Returns the single shared {@link SoundManager} instance, creating it lazily on first access.
+     *
+     * @return singleton {@link SoundManager}
+     */
     public static SoundManager getInstance() {
         if (instance == null) {
             instance = new SoundManager();
@@ -35,6 +44,11 @@ public class SoundManager {
         }
     }
 
+    /**
+     * Plays the requested sound effect preset if audio is not muted and the clip loaded successfully.
+     *
+     * @param effect the {@link SoundEffect} preset to play
+     */
     public void play(SoundEffect effect) {
         if (muted || effect == null || coinClip == null) {
             return;
@@ -45,14 +59,29 @@ public class SoundManager {
         }
     }
 
+    /**
+     * Returns whether global audio output is currently muted.
+     *
+     * @return {@code true} if muted
+     */
     public boolean isMuted() {
         return muted;
     }
 
+    /**
+     * Sets the global mute state.
+     *
+     * @param muted {@code true} to silence audio; {@code false} to enable playback
+     */
     public void setMuted(boolean muted) {
         this.muted = muted;
     }
 
+    /**
+     * Toggles the global mute state and returns the resulting value.
+     *
+     * @return {@code true} if audio is now muted; {@code false} if unmuted
+     */
     public boolean toggleMute() {
         this.muted = !this.muted;
         return this.muted;

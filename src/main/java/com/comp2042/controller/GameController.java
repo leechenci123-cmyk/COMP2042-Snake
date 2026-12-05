@@ -17,6 +17,11 @@ import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Main gameplay controller coordinating the JavaFX {@link Timeline} game loop,
+ * keyboard input handling, level progression, speed boost, AI rival updates,
+ * local 2-player PvP matches, audio triggers, and view refreshes.
+ */
 public class GameController {
     private static final int PVP_TARGET_SCORE = 200;
     private static final int PVP_INITIAL_LENGTH = 2;
@@ -41,11 +46,36 @@ public class GameController {
     private int player2Score = 0;
     private boolean gameWon = false;
 
+    /**
+     * Constructs a single-player {@link GameController}.
+     *
+     * @param snek         player snake model
+     * @param coins        active coin list
+     * @param game         game configuration and score state
+     * @param gameView     gameplay view renderer
+     * @param obstacle     board obstacle manager
+     * @param levelManager level progression manager
+     * @param keyBindings  customizable single-player key bindings
+     * @param stage        gameplay window stage
+     */
     public GameController(Snake snek, List<Coin> coins, Game game, GameView gameView,
                           Obstacle obstacle, LevelManager levelManager, KeyBindings keyBindings, Stage stage) {
         this(snek, coins, game, gameView, obstacle, levelManager, keyBindings, stage, false);
     }
 
+    /**
+     * Constructs a {@link GameController} for either single-player or local 2-player PvP mode.
+     *
+     * @param snek         Player 1 snake model
+     * @param coins        active coin list
+     * @param game         game configuration and Player 1 score state
+     * @param gameView     gameplay view renderer
+     * @param obstacle     board obstacle manager
+     * @param levelManager level progression manager
+     * @param keyBindings  customizable single-player key bindings (ignored in PvP mode)
+     * @param stage        gameplay window stage
+     * @param pvpMode      {@code true} to run local 2-player PvP mode; {@code false} for single-player
+     */
     public GameController(Snake snek, List<Coin> coins, Game game, GameView gameView,
                           Obstacle obstacle, LevelManager levelManager, KeyBindings keyBindings,
                           Stage stage, boolean pvpMode) {
@@ -68,6 +98,9 @@ public class GameController {
         gameView.setOnMainMenu(this::returnToMainMenu);
     }
 
+    /**
+     * Initializes the PvP scoreboard HUD and start banner when running in PvP mode.
+     */
     public void initPvpOverlayIfNeeded() {
         if (pvpMode) {
             gameView.updatePvpScoreLabel(game.getScorePoints(), player2Score, PVP_TARGET_SCORE);
@@ -75,6 +108,11 @@ public class GameController {
         }
     }
 
+    /**
+     * Returns the active rival AI snake (Level 2) or Player 2 snake (PvP), or {@code null} if inactive.
+     *
+     * @return active {@link EnemySnake}, or {@code null}
+     */
     public EnemySnake getEnemySnake() {
         return enemySnake;
     }
@@ -323,6 +361,13 @@ public class GameController {
         };
     }
 
+    /**
+     * Handles keyboard press events during gameplay, routing movement, boost,
+     * mute ({@code M}), pause ({@code P}), restart ({@code TAB} or {@code SPACE} on end-game),
+     * fullscreen ({@code =}/{@code -}), and return to menu ({@code ESC}).
+     *
+     * @param event the JavaFX {@link KeyEvent}
+     */
     public void handle(KeyEvent event) {
         if (event.getCode().equals(KeyCode.SPACE) && (snek.getDead() || gameWon)) {
             reset();
@@ -391,6 +436,9 @@ public class GameController {
         }
     }
 
+    /**
+     * Stops the underlying {@link Timeline} game loop (called when closing the game window).
+     */
     public void stopGameLoop() {
         animation.stop();
     }

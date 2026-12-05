@@ -113,7 +113,7 @@ class EnemySnakeTest {
 
         assertTrue(enemy.tryRespawn(6000L, obstacle, player, List.of()), "Should respawn at exactly 5000ms");
         assertFalse(enemy.getDead(), "Enemy should be alive after respawn");
-        assertEquals(EnemySnake.INITIAL_LENGTH, enemy.getLength(), "Respawned enemy should have initial length 4");
+        assertEquals(EnemySnake.INITIAL_LENGTH, enemy.getLength(), "Respawned enemy should restore initial length");
     }
 
     @Test
