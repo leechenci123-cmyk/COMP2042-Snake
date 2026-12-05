@@ -12,19 +12,31 @@ public class Coin {
         return 0;
     }
 
+    public String getEffectLabel() {
+        return null;
+    }
+
     public void applyEffect(Game game, Snake snake, Obstacle obstacle) {
         game.addPoints(getPoints());
     }
     public Coin(int x, int y, Snake snek, Obstacle obstacle) {
-        int tx;
-        int ty;
-        do {
-            Random rnd = new Random();
+        this(x, y, snek, obstacle, null);
+    }
 
-            tx = rnd.nextInt(x);
-            ty = rnd.nextInt(y);
+    public Coin(int x, int y, Snake snek, Obstacle obstacle, Snake extraSnake) {
+        Random rnd = new Random();
+        int maxAttempts = x * y * 2;
+        int attempts = 0;
+        do {
+            int tx = rnd.nextInt(x);
+            int ty = rnd.nextInt(y);
             pos = new Point(tx, ty);
-        } while (snek.getHead().equals(pos) || snek.getBody().contains(pos) || obstacle.getObstacles().contains(pos));
+            attempts++;
+        } while (attempts < maxAttempts && (
+                snek.occupies(pos)
+                || obstacle.getObstacles().contains(pos)
+                || (extraSnake != null && !extraSnake.getDead() && extraSnake.occupies(pos))
+        ));
     }
 
     public Point getPos() {

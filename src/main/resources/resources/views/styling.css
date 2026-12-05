@@ -76,6 +76,15 @@
     -fx-padding: 4 12 4 12;
 }
 
+#effectLabel {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 16;
+    -fx-text-fill: #ffffff;
+    -fx-background-color: #6366f1;
+    -fx-background-radius: 6;
+    -fx-padding: 4 12 4 12;
+}
+
 .levelBtnSelected {
     -fx-border-color: #2eb872;
     -fx-border-width: 3;
