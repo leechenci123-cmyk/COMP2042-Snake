@@ -9,11 +9,20 @@ public class RainbowCoin extends Coin {
         super(x, y, snek, obstacle);
     }
 
+    public RainbowCoin(int x, int y, Snake snek, Obstacle obstacle, Snake extraSnake) {
+        super(x, y, snek, obstacle, extraSnake);
+    }
+
 
     @Override
     public double getSpeedBonus() {
         double speedBonus = 5;
         return speedBonus;
+    }
+
+    @Override
+    public String getEffectLabel() {
+        return "RAINBOW SPEED+";
     }
     @Override
     public Image getImage() {

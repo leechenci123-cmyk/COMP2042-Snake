@@ -71,22 +71,42 @@ public class Snake {
     }
 
     public void move(Direction dir) {
-        body.add(new Point(head));
         snakeDir = dir.getRotationAngle();
-        head.translate(dir.getDx(), dir.getDy());
+        Point nextHead = new Point(head.x + dir.getDx(), head.y + dir.getDy());
+        boolean outOfBounds = isOutOfBounds(nextHead);
 
-        if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-            head.translate(-dir.getDx(), -dir.getDy());
+        if (outOfBounds && !ignoreBorders && !noBorder) {
             dead = true;
-        } else if (borderControl() && (ignoreBorders || noBorder)) {
-            int wrappedX = (head.x + gx) % gx;
-            int wrappedY = (head.y + gy) % gy;
-            head.setLocation(wrappedX, wrappedY);
+            return;
         }
+        if (outOfBounds) {
+            nextHead.setLocation((nextHead.x + gx) % gx, (nextHead.y + gy) % gy);
+        }
+        if (obstacle.getObstacles().contains(nextHead)) {
+            dead = true;
+            return;
+        }
+
+        body.add(new Point(head));
+        head.setLocation(nextHead);
 
         if (body.size() > 4 && hitSelf() && !body.get(0).equals(head)) {
             dead = true;
         }
+    }
+
+    public void face(Direction dir) {
+        if (dir != null) {
+            snakeDir = dir.getRotationAngle();
+        }
+    }
+
+    public Point peekNextHead(Direction dir) {
+        Point nextHead = new Point(head.x + dir.getDx(), head.y + dir.getDy());
+        if (isOutOfBounds(nextHead) && (ignoreBorders || noBorder)) {
+            nextHead.setLocation((nextHead.x + gx) % gx, (nextHead.y + gy) % gy);
+        }
+        return nextHead;
     }
 
     public int getBodyDir(int bodyCount) {
@@ -109,8 +129,8 @@ public class Snake {
         return null;
     }
 
-    private boolean borderControl() {
-        return head.getX() < 0 || head.getY() < 0 || head.getX() >= gx || head.getY() >= gy;
+    private boolean isOutOfBounds(Point point) {
+        return point.x < 0 || point.y < 0 || point.x >= gx || point.y >= gy;
     }
 
     public boolean hitSelf() {

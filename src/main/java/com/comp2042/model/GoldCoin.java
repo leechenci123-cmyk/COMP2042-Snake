@@ -9,6 +9,10 @@ public class GoldCoin extends Coin {
     public GoldCoin(int x, int y, Snake snek, Obstacle obstacle) {
         super(x, y, snek, obstacle);
     }
+
+    public GoldCoin(int x, int y, Snake snek, Obstacle obstacle, Snake extraSnake) {
+        super(x, y, snek, obstacle, extraSnake);
+    }
     @Override
     public Image getImage() {
         return image;

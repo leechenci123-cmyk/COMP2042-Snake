@@ -23,11 +23,23 @@ public class Obstacle {
             return;
         }
         Random rnd = new Random();
-        Point p;
-        for (int i=0; i<amount; i++) {
-            do {
-                p = new Point(rnd.nextInt(x ), rnd.nextInt(y));
-            } while (coin.getPos().equals(p) || snek.getBody().contains(p) || obstacles.contains(p) ||snek.getHead().equals(p));
+        int maxAttempts = x * y * 2;
+        for (int i = 0; i < amount; i++) {
+            Point p = null;
+            boolean placed = false;
+            for (int attempt = 0; attempt < maxAttempts; attempt++) {
+                p = new Point(rnd.nextInt(x), rnd.nextInt(y));
+                if (!coin.getPos().equals(p)
+                        && !snek.getBody().contains(p)
+                        && !obstacles.contains(p)
+                        && !snek.getHead().equals(p)) {
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) {
+                return;
+            }
             obstacles.add(p);
         }
     }
