@@ -17,6 +17,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -36,6 +37,8 @@ public class GameView {
 
     private Label scoreLabel;
     private Label boostLabel;
+    private Label effectLabel;
+    private HBox statusBar;
     private Label levelBannerLabel;
     private VBox endGameOverlay;
     private Label endGameTitleLabel;
@@ -50,12 +53,10 @@ public class GameView {
     private double initY;
     private double fullScale = 1;
     private boolean fullsize = false;
-    private int[][] turnArray;
 
     public GameView(Game game, LevelManager levelManager) {
         this.game = game;
         this.levelManager = levelManager;
-        this.turnArray = new int[game.getWidth()][game.getHeight()];
     }
 
     public void makeScene(Scene scene, Snake snek, List<Coin> coins, Obstacle obstacle) {
@@ -79,6 +80,18 @@ public class GameView {
         boostLabel.setId("boostLabel");
         boostLabel.getStylesheets().add(CSS_PATH);
         boostLabel.setVisible(false);
+        boostLabel.setManaged(false);
+
+        effectLabel = new Label();
+        effectLabel.setId("effectLabel");
+        effectLabel.getStylesheets().add(CSS_PATH);
+        effectLabel.setVisible(false);
+        effectLabel.setManaged(false);
+
+        statusBar = new HBox(8, boostLabel, effectLabel);
+        statusBar.setAlignment(Pos.CENTER);
+        statusBar.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        statusBar.setMouseTransparent(true);
 
         levelBannerLabel = new Label();
         levelBannerLabel.setId("levelBannerLabel");
@@ -161,6 +174,7 @@ public class GameView {
             endGameScoreLabel.setStyle("-fx-font-size: 28;");
             scoreLabel.setStyle("-fx-font-size: 32;");
             boostLabel.setStyle("-fx-font-size: 28;");
+            effectLabel.setStyle("-fx-font-size: 28;");
             levelBannerLabel.setStyle("-fx-font-size: 28;");
             levelBannerLabel.setMaxWidth(680);
         } else {
@@ -168,6 +182,7 @@ public class GameView {
             endGameScoreLabel.setStyle("-fx-font-size: 16;");
             scoreLabel.setStyle("-fx-font-size: 16;");
             boostLabel.setStyle("-fx-font-size: 16;");
+            effectLabel.setStyle("-fx-font-size: 16;");
             levelBannerLabel.setStyle("-fx-font-size: 16;");
             levelBannerLabel.setMaxWidth(340);
         }
@@ -185,15 +200,11 @@ public class GameView {
         for (Coin coin : coins) {
             gc.drawImage(coin.getImage(), (coin.getPos().x * game.getMultiplier()) * fullScale, (coin.getPos().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale - 3 * fullScale, game.getMultiplier() * fullScale - 3 * fullScale);
         }
-        int bodyIndex = 0;
-        for (Point point : snek.getBody()) {
-            drawBody(snek, point, bodyIndex);
-            bodyIndex++;
+        drawSnake(snek);
+        if (enemySnake != null && !enemySnake.getDead()) {
+            drawSnake(enemySnake);
         }
-
-        drawHead(snek);
-        drawEnemySnake(enemySnake);
-        if(obstacle !=null) {
+        if (obstacle != null) {
             gc.setFill(obstacle.getColor());
             for (Point point : obstacle.getObstacles()) {
                 gc.fillRect(point.x * game.getMultiplier() * fullScale, point.y * game.getMultiplier() * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
@@ -201,40 +212,40 @@ public class GameView {
         }
     }
 
-    private void drawEnemySnake(EnemySnake enemySnake) {
-        if (enemySnake == null || enemySnake.getDead()) {
+    private void drawSnake(Snake snake) {
+        if (snake == null) {
             return;
         }
-        List<Point> body = enemySnake.getBody();
+        List<Point> body = snake.getBody();
         for (int i = 0; i < body.size(); i++) {
-            drawEnemyBodySegment(enemySnake, body, i);
+            drawBodySegment(snake, body, i);
         }
-        drawHead(enemySnake);
+        drawHead(snake);
     }
 
-    private void drawEnemyBodySegment(EnemySnake enemySnake, List<Point> body, int index) {
+    private void drawBodySegment(Snake snake, List<Point> body, int index) {
         Point current = body.get(index);
         Image rotatedImage;
         SnapshotParameters params = new SnapshotParameters();
         params.setFill(Color.TRANSPARENT);
 
         if (body.size() <= 1) {
-            enemySnake.getImageViewTail().setRotate(enemySnake.getSnakeDir());
-            rotatedImage = enemySnake.getImageViewTail().snapshot(params, null);
+            snake.getImageViewTail().setRotate(snake.getSnakeDir());
+            rotatedImage = snake.getImageViewTail().snapshot(params, null);
         } else if (index == 0) {
             int rotateTail = computeTailRotation(body.get(0), body.get(1));
-            enemySnake.getImageViewTail().setRotate(rotateTail);
-            rotatedImage = enemySnake.getImageViewTail().snapshot(params, null);
+            snake.getImageViewTail().setRotate(rotateTail);
+            rotatedImage = snake.getImageViewTail().snapshot(params, null);
         } else {
             Point prev = body.get(index - 1);
-            Point next = (index + 1 < body.size()) ? body.get(index + 1) : enemySnake.getHead();
+            Point next = (index + 1 < body.size()) ? body.get(index + 1) : snake.getHead();
             int turnCode = computeTurnCode(prev, current, next);
             if (turnCode != 0) {
-                enemySnake.getImageViewTurn().setRotate(90 * turnCode);
-                rotatedImage = enemySnake.getImageViewTurn().snapshot(params, null);
+                snake.getImageViewTurn().setRotate(90 * turnCode);
+                rotatedImage = snake.getImageViewTurn().snapshot(params, null);
             } else {
-                enemySnake.getImageViewBody().setRotate(enemySnake.getBodyDir(index));
-                rotatedImage = enemySnake.getImageViewBody().snapshot(params, null);
+                snake.getImageViewBody().setRotate(snake.getBodyDir(index));
+                rotatedImage = snake.getImageViewBody().snapshot(params, null);
             }
         }
 
@@ -244,14 +255,8 @@ public class GameView {
     }
 
     private int computeTailRotation(Point tail, Point next) {
-        if (next.x == tail.x && next.y == tail.y - 1) {
-            return 0;
-        } else if (next.x == tail.x && next.y == tail.y + 1) {
-            return 180;
-        } else if (next.x == tail.x - 1 && next.y == tail.y) {
-            return 270;
-        }
-        return 90;
+        Direction dir = directionBetween(tail, next);
+        return dir != null ? dir.getRotationAngle() : 90;
     }
 
     private int computeTurnCode(Point prev, Point curr, Point next) {
@@ -275,6 +280,16 @@ public class GameView {
     private Direction directionBetween(Point from, Point to) {
         int dx = to.x - from.x;
         int dy = to.y - from.y;
+        if (dx == game.getWidth() - 1) {
+            dx = -1;
+        } else if (dx == -(game.getWidth() - 1)) {
+            dx = 1;
+        }
+        if (dy == game.getHeight() - 1) {
+            dy = -1;
+        } else if (dy == -(game.getHeight() - 1)) {
+            dy = 1;
+        }
         if (dx == 0 && dy == -1) {
             return Direction.UP;
         } else if (dx == 0 && dy == 1) {
@@ -292,66 +307,7 @@ public class GameView {
         SnapshotParameters params = new SnapshotParameters();
         params.setFill(Color.TRANSPARENT);
         Image rotatedImage = snek.getImageViewHead().snapshot(params, null);
-        gc.drawImage(rotatedImage, (snek.getHead().x * game.getMultiplier()) * fullScale, (snek.getHead().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale , game.getMultiplier() * fullScale);
-    }
-
-    private void drawBody(Snake snek, Point point, int index) {
-        Image rotatedImage;
-        if (snek.getBody().size() <= 1) {
-            snek.getImageViewTail().setRotate(snek.getSnakeDir());
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            rotatedImage = snek.getImageViewTail().snapshot(params, null);
-        } else if (index == 0) {
-            int rotateTail;
-            if (snek.getBody().get(1).getX() == snek.getBody().get(0).getX() && snek.getBody().get(1).getY() == snek.getBody().get(0).getY() - 1) {
-                rotateTail = 0;
-            } else if (snek.getBody().get(1).getX() == snek.getBody().get(0).getX() && snek.getBody().get(1).getY() == snek.getBody().get(0).getY() + 1) {
-                rotateTail = 180;
-            } else if (snek.getBody().get(1).getX() == snek.getBody().get(0).getX() - 1 && snek.getBody().get(1).getY() == snek.getBody().get(0).getY()) {
-                rotateTail = 270;
-            } else {
-                rotateTail = 90;
-            }
-            snek.getImageViewTail().setRotate(rotateTail);
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            rotatedImage = snek.getImageViewTail().snapshot(params, null);
-        } else if (index > 0 && (turnArray[(int) snek.getBody().get(index).getX()][(int) snek.getBody().get(index).getY()] != 0)) {
-            snek.getImageViewTurn().setRotate(90 * turnArray[(int) snek.getBody().get(index).getX()][(int) snek.getBody().get(index).getY()]);
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            rotatedImage = snek.getImageViewTurn().snapshot(params, null);
-        } else {
-            snek.getImageViewBody().setRotate(snek.getBodyDir(index));
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            rotatedImage = snek.getImageViewBody().snapshot(params, null);
-        }
-
-        if (turnArray[(int) snek.getBody().get(0).getX()][(int) snek.getBody().get(0).getY()] != 0) {
-            turnArray[(int) snek.getBody().get(0).getX()][(int) snek.getBody().get(0).getY()] = 0;
-        }
-
-        gc.drawImage(rotatedImage, (point.x * game.getMultiplier()) * fullScale, (point.y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale , game.getMultiplier() * fullScale );
-    }
-
-    public void turnDir(Snake snek, Direction lastDir, Direction currentDir) {
-        if ((lastDir == Direction.LEFT && currentDir == Direction.UP) || (lastDir == Direction.DOWN && currentDir == Direction.RIGHT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 2;
-        } else if ((lastDir == Direction.LEFT && currentDir == Direction.DOWN) || (lastDir == Direction.UP && currentDir == Direction.RIGHT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 3;
-        } else if ((lastDir == Direction.RIGHT && currentDir == Direction.UP) || (lastDir == Direction.DOWN && currentDir == Direction.LEFT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 1;
-        } else if ((lastDir == Direction.UP && currentDir == Direction.LEFT) || (lastDir == Direction.RIGHT && currentDir == Direction.DOWN)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 4;
-        } else {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 0;
-        }
-    }
-
-    public void clearTurnArray() {
-        this.turnArray = new int[game.getWidth()][game.getHeight()];
+        gc.drawImage(rotatedImage, (snek.getHead().x * game.getMultiplier()) * fullScale, (snek.getHead().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
     }
 
     public void showGameOver() {
@@ -383,6 +339,14 @@ public class GameView {
 
     public void setBoostVisible(boolean visible) {
         boostLabel.setVisible(visible);
+        boostLabel.setManaged(visible);
+    }
+
+    public void setCoinEffect(String effectText) {
+        boolean active = effectText != null && !effectText.isEmpty();
+        effectLabel.setText(active ? effectText : "");
+        effectLabel.setVisible(active);
+        effectLabel.setManaged(active);
     }
 
     public void updateScoreLabel() {
@@ -402,6 +366,10 @@ public class GameView {
 
     public Label getBoostLabel() {
         return boostLabel;
+    }
+
+    public HBox getStatusBar() {
+        return statusBar;
     }
 
     public Label getLevelBannerLabel() {

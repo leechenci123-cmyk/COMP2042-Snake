@@ -76,10 +76,12 @@ public class GameController {
         }
 
         Direction nextDirection = movementStrategy.nextDirection(snek, coins, obstacle, game);
-        snek.move(nextDirection);
-
-        if (!snek.getDead() && enemySnake != null && !enemySnake.getDead() && enemySnake.occupies(snek.getHead())) {
+        Point playerNextHead = snek.peekNextHead(nextDirection);
+        if (enemySnake != null && !enemySnake.getDead() && enemySnake.occupies(playerNextHead)) {
+            snek.face(nextDirection);
             snek.kill();
+        } else {
+            snek.move(nextDirection);
         }
 
         if (!snek.getDead()) {
@@ -123,9 +125,7 @@ public class GameController {
             }
         }
 
-        if (!snek.getDead() || snek.hitSelf()) {
-            gameView.drawGrid(coins, snek, obstacle, enemySnake);
-        }
+        gameView.drawGrid(coins, snek, obstacle, enemySnake);
 
         if (snek.getDead()) {
             SoundManager.getInstance().play(SoundEffect.GAME_OVER);
@@ -143,15 +143,20 @@ public class GameController {
         }
 
         Direction enemyDir = enemyStrategy.nextDirection(enemySnake, coins, obstacle, game);
-        enemySnake.move(enemyDir);
-
-        if (enemySnake.getHead().equals(snek.getHead())) {
+        Point enemyNextHead = enemySnake.peekNextHead(enemyDir);
+        if (enemyNextHead.equals(snek.getHead())) {
+            enemySnake.face(enemyDir);
             snek.kill();
             return;
         }
+        if (snek.getBody().contains(enemyNextHead)) {
+            enemySnake.face(enemyDir);
+            killEnemyAndBurstCoins();
+            return;
+        }
+        enemySnake.move(enemyDir);
 
-        boolean hitPlayerBody = snek.getBody().contains(enemySnake.getHead());
-        if (enemySnake.getDead() || hitPlayerBody) {
+        if (enemySnake.getDead()) {
             killEnemyAndBurstCoins();
             return;
         }
@@ -182,9 +187,7 @@ public class GameController {
         if (requestedDirection != null && !snek.getDead() && !gameWon) {
             gameView.hideLevelBanner();
             animation.play();
-            if (movementStrategy.requestDirection(requestedDirection)) {
-                gameView.turnDir(snek, movementStrategy.getLastDirection(), movementStrategy.getCurrentDirection());
-            }
+            movementStrategy.requestDirection(requestedDirection);
         }
 
         if (keyBindings.isBoostKey(event.getCode())
@@ -244,6 +247,7 @@ public class GameController {
         speedBoost.reset();
         coinSpeedBonus = 0;
         gameView.setBoostVisible(false);
+        gameView.setCoinEffect(null);
     }
 
     private void syncEnemyForCurrentLevel() {
@@ -272,7 +276,6 @@ public class GameController {
         syncEnemyForCurrentLevel();
 
         movementStrategy.reset();
-        gameView.clearTurnArray();
         updateAnimationRate();
 
         gameView.updateScoreLabel();
@@ -299,7 +302,6 @@ public class GameController {
 
         updateAnimationRate();
         movementStrategy.reset();
-        gameView.clearTurnArray();
         gameView.hideEndGameOverlay();
         gameView.hideLevelBanner();
         gameView.updateScoreLabel();
@@ -316,10 +318,11 @@ public class GameController {
         snek.ignoreBorders(false);
         eatenCoin.applyEffect(game, snek, obstacle);
         coinSpeedBonus = eatenCoin.getSpeedBonus();
+        gameView.setCoinEffect(eatenCoin.getEffectLabel());
         updateAnimationRate();
     }
 
     private void spawnNewCoin() {
-        coins.add(coinFactory.createCoin(game, snek, obstacle));
+        coins.add(coinFactory.createCoin(game, snek, obstacle, enemySnake));
     }
 }
