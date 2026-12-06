@@ -45,6 +45,8 @@ public class GameController {
     private final SpeedBoost speedBoost = new SpeedBoost();
     private double coinSpeedBonus = 0;
     private double enemyStepProgress = 0;
+    /** In-game time in milliseconds; only advances while the game loop runs, so pausing freezes it. */
+    private double gameClockMillis = 0;
     private int player2Score = 0;
     private boolean gameWon = false;
 
@@ -125,18 +127,20 @@ public class GameController {
         if (snek.getDead() || gameWon) {
             return;
         }
+        // One KeyFrame lasts 1 second at rate 1, so each tick covers 1000 / rate real milliseconds.
+        gameClockMillis += 1000.0 / animation.getRate();
         if (pvpMode) {
             onPvpTick();
             return;
         }
 
-        if (speedBoost.update()) {
+        if (speedBoost.update(now())) {
             updateAnimationRate();
             gameView.setBoostVisible(false);
         }
 
         if (enemySnake != null && enemySnake.getDead()) {
-            enemySnake.tryRespawn(obstacle, snek, coins);
+            enemySnake.tryRespawn(now(), obstacle, snek, coins);
         }
 
         Direction nextDirection = movementStrategy.nextDirection(snek, coins, obstacle, game);
@@ -234,7 +238,7 @@ public class GameController {
     }
 
     private void killEnemyAndBurstCoins() {
-        enemySnake.markDead();
+        enemySnake.markDead(now());
         SoundManager.getInstance().play(SoundEffect.ENEMY_KILL);
         List<Point> drops = enemySnake.collectDropPositions(obstacle, snek, coins);
         for (Point drop : drops) {
@@ -403,7 +407,7 @@ public class GameController {
                     && !snek.getDead()
                     && !gameWon
                     && animation.getStatus() == Animation.Status.RUNNING) {
-                if (speedBoost.tryActivate(snek)) {
+                if (speedBoost.tryActivate(snek, now())) {
                     SoundManager.getInstance().play(SoundEffect.BOOST);
                     updateAnimationRate();
                     gameView.setBoostVisible(true);
@@ -455,6 +459,15 @@ public class GameController {
 
     private void updateAnimationRate() {
         animation.setRate(getEffectiveRate());
+    }
+
+    /**
+     * Returns the current in-game time used by the speed-boost and rival-respawn timers.
+     *
+     * @return in-game time in whole milliseconds
+     */
+    private long now() {
+        return (long) gameClockMillis;
     }
 
     private void clearBoostState() {
@@ -509,6 +522,7 @@ public class GameController {
         gameWon = false;
         player2Score = 0;
         clearBoostState();
+        gameClockMillis = 0;
         levelManager.resetToStartingLevel();
         game.resetScore();
         obstacle.reset();
