@@ -36,6 +36,10 @@ public class PvpMatch {
     private int player2Score = 0;
     private int coinsEatenLastStep = 0;
 
+    /** Creates a new match with Player 2's score at zero. */
+    public PvpMatch() {
+    }
+
     /**
      * Moves both snakes one step and applies the PvP rules.
      * <ol>
