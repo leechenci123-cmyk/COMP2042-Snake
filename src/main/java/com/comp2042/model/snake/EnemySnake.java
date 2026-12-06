@@ -22,7 +22,6 @@ public class EnemySnake extends Snake {
     /** Delay in milliseconds before a defeated AI rival respawns. */
     public static final long RESPAWN_DELAY_MS = 5000L;
 
-    private Direction currentDirection;
     private long respawnAtMillis = 0L;
 
     /**
@@ -38,8 +37,7 @@ public class EnemySnake extends Snake {
     public EnemySnake(int width, int height, Point startHead, List<Point> startBody,
                       Direction startDirection, Obstacle obstacle) {
         super(width, height, startHead, startBody, false, obstacle);
-        this.currentDirection = startDirection;
-        setSnakeDir(startDirection.getRotationAngle());
+        setCurrentDirection(startDirection);
         applyEnemySpriteTint();
     }
 
@@ -95,19 +93,7 @@ public class EnemySnake extends Snake {
      */
     @Override
     public void move(Direction dir) {
-        if (dir != null) {
-            this.currentDirection = dir;
-        }
-        super.move(this.currentDirection);
-    }
-
-    /**
-     * Returns the enemy snake's current travel direction.
-     *
-     * @return current {@link Direction}
-     */
-    public Direction getCurrentDirection() {
-        return currentDirection;
+        super.move(dir != null ? dir : getCurrentDirection());
     }
 
     /**
@@ -157,8 +143,7 @@ public class EnemySnake extends Snake {
             return false;
         }
         resetSegments(layout.head, layout.body);
-        this.currentDirection = layout.direction;
-        setSnakeDir(layout.direction.getRotationAngle());
+        setCurrentDirection(layout.direction);
         revive();
         respawnAtMillis = 0L;
         return true;

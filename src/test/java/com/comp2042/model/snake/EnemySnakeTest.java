@@ -147,4 +147,22 @@ class EnemySnakeTest {
         assertNotNull(playerTwo, "PvP safe spawn should succeed");
         assertEquals(2, playerTwo.getLength(), "PvP second snake should start with length 2 to match Player 1");
     }
+
+    @Test
+    void greedyStrategyUsesRealHeadingOfAnySnakeType() {
+        Game game = new Game(10, 10, true, 'N');
+        Obstacle obstacle = new Obstacle(10, 10);
+        Snake plainSnake = new Snake(10, 10, false, obstacle);
+        GreedyCoinStrategy strategy = new GreedyCoinStrategy();
+
+        assertEquals(Direction.LEFT, plainSnake.getCurrentDirection(), "A new player snake starts heading LEFT");
+        assertEquals(Direction.LEFT, strategy.nextDirection(plainSnake, List.of(), obstacle, game),
+                "With no coins the AI should keep a plain Snake's real heading instead of assuming RIGHT");
+
+        plainSnake.move(Direction.UP);
+        plainSnake.ateCoin(List.of());
+        assertEquals(Direction.UP, plainSnake.getCurrentDirection(), "Moving should update the current direction");
+        assertEquals(Direction.UP, strategy.nextDirection(plainSnake, List.of(), obstacle, game),
+                "The AI should follow the snake's updated heading");
+    }
 }

@@ -64,9 +64,7 @@ public class GreedyCoinStrategy implements MovementStrategy {
      */
     @Override
     public Direction nextDirection(Snake snake, List<Coin> coins, Obstacle obstacle, Game game) {
-        Direction currentDir = (snake instanceof EnemySnake enemy)
-                ? enemy.getCurrentDirection()
-                : Direction.RIGHT;
+        Direction currentDir = snake.getCurrentDirection();
 
         boolean avoidPlayer = playerAvoidanceChance >= 1.0
                 || (playerAvoidanceChance > 0.0 && random.nextDouble() < playerAvoidanceChance);
