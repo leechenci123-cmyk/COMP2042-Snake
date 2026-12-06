@@ -5,14 +5,11 @@ import com.comp2042.model.game.Obstacle;
 import com.comp2042.model.snake.Direction;
 import com.comp2042.model.snake.EnemySnake;
 import com.comp2042.model.snake.Snake;
-import javafx.application.Platform;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,17 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CoinFactoryTest {
-
-    @BeforeAll
-    static void initJavaFx() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        try {
-            Platform.startup(latch::countDown);
-        } catch (IllegalStateException alreadyStarted) {
-            latch.countDown();
-        }
-        latch.await();
-    }
 
     @Test
     void factoryCreatesExpectedCoinTypesWhenPowerUpsEnabled() {

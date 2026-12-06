@@ -3,7 +3,6 @@ package com.comp2042.model.coin;
 import com.comp2042.model.game.Game;
 import com.comp2042.model.game.Obstacle;
 import com.comp2042.model.snake.Snake;
-import javafx.scene.image.Image;
 
 import java.util.Random;
 
@@ -11,7 +10,6 @@ import java.util.Random;
  * Hazard power-up coin that spawns additional random obstacles on the board when collected.
  */
 public class SilverCoin extends Coin {
-    private Image image = new Image("resources/views/res/silvercoin.png");
 
     /**
      * Spawns a silver coin avoiding the player snake and obstacles.
@@ -39,8 +37,8 @@ public class SilverCoin extends Coin {
     }
 
     @Override
-    public Image getImage() {
-        return image;
+    public CoinType getType() {
+        return CoinType.SILVER;
     }
 
     /**

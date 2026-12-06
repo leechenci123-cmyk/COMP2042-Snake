@@ -4,15 +4,12 @@ import com.comp2042.model.coin.Coin;
 import com.comp2042.model.snake.Direction;
 import com.comp2042.model.snake.EnemySnake;
 import com.comp2042.model.snake.Snake;
-import javafx.application.Platform;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -27,17 +24,6 @@ class PvpMatchTest {
     private Obstacle obstacle;
     private Snake player1;
     private PvpMatch match;
-
-    @BeforeAll
-    static void initJavaFx() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        try {
-            Platform.startup(latch::countDown);
-        } catch (IllegalStateException alreadyStarted) {
-            latch.countDown();
-        }
-        latch.await();
-    }
 
     @BeforeEach
     void setUp() {

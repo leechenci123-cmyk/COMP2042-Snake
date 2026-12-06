@@ -3,13 +3,11 @@ package com.comp2042.model.coin;
 import com.comp2042.model.game.Game;
 import com.comp2042.model.game.Obstacle;
 import com.comp2042.model.snake.Snake;
-import javafx.scene.image.Image;
 
 /**
  * Power-up coin that enables temporary wrap-around borders until the next coin is collected.
  */
 public class BlueCoin extends Coin {
-    private Image image = new Image("resources/views/res/bluecoin.png");
 
     /**
      * Spawns a blue coin avoiding the player snake and obstacles.
@@ -37,8 +35,8 @@ public class BlueCoin extends Coin {
     }
 
     @Override
-    public Image getImage() {
-        return image;
+    public CoinType getType() {
+        return CoinType.BLUE;
     }
 
     @Override

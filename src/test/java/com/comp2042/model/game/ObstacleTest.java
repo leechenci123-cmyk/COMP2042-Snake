@@ -2,31 +2,17 @@ package com.comp2042.model.game;
 
 import com.comp2042.model.coin.Coin;
 import com.comp2042.model.snake.Snake;
-import javafx.application.Platform;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Point;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.CountDownLatch;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ObstacleTest {
-
-    @BeforeAll
-    static void initJavaFx() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        try {
-            Platform.startup(latch::countDown);
-        } catch (IllegalStateException alreadyStarted) {
-            latch.countDown();
-        }
-        latch.await();
-    }
 
     @Test
     void newObstaclesStayWithinBoardAndHaveNoDuplicates() {

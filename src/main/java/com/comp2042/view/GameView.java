@@ -24,7 +24,8 @@ import java.util.List;
  * sprite-based snakes, plus fullscreen scaling of the canvas.
  * <p>
  * The controls shown on top of the board belong to {@link HudView}, and the sprite-rotation maths
- * belongs to {@link SnakeSegmentGeometry}, so this class only does the drawing.
+ * belongs to {@link SnakeSegmentGeometry}, and the images come from {@link SpriteRegistry},
+ * so this class only does the drawing.
  */
 public class GameView {
 
@@ -35,6 +36,7 @@ public class GameView {
     private final LevelManager levelManager;
     private final SnakeSegmentGeometry geometry;
     private final HudView hud;
+    private final SpriteRegistry sprites;
     private double initX;
     private double initY;
     private double fullScale = 1;
@@ -52,6 +54,7 @@ public class GameView {
         this.levelManager = levelManager;
         this.geometry = new SnakeSegmentGeometry(game.getWidth(), game.getHeight());
         this.hud = new HudView(game, levelManager);
+        this.sprites = new SpriteRegistry();
     }
 
     /**
@@ -182,14 +185,14 @@ public class GameView {
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
 
         for (Coin coin : coins) {
-            gc.drawImage(coin.getImage(), (coin.getPos().x * game.getMultiplier()) * fullScale, (coin.getPos().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale - 3 * fullScale, game.getMultiplier() * fullScale - 3 * fullScale);
+            gc.drawImage(sprites.coinImage(coin.getType()),(coin.getPos().x * game.getMultiplier()) * fullScale, (coin.getPos().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale - 3 * fullScale, game.getMultiplier() * fullScale - 3 * fullScale);
         }
         drawSnake(snek);
         if (enemySnake != null && (pvpMode || !enemySnake.getDead())) {
             drawSnake(enemySnake);
         }
         if (obstacle != null) {
-            gc.setFill(obstacle.getColor());
+            gc.setFill(sprites.obstacleColor());
             for (Point point : obstacle.getObstacles()) {
                 gc.fillRect(point.x * game.getMultiplier() * fullScale, point.y * game.getMultiplier() * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
             }
@@ -209,27 +212,28 @@ public class GameView {
 
     private void drawBodySegment(Snake snake, List<Point> body, int index) {
         Point current = body.get(index);
+        SpriteRegistry.SnakeSprites view = sprites.spritesFor(snake);
         Image rotatedImage;
         SnapshotParameters params = new SnapshotParameters();
         params.setFill(Color.TRANSPARENT);
 
         if (body.size() <= 1) {
-            snake.getImageViewTail().setRotate(snake.getSnakeDir());
-            rotatedImage = snake.getImageViewTail().snapshot(params, null);
+            view.tail().setRotate(snake.getSnakeDir());
+            rotatedImage = view.tail().snapshot(params, null);
         } else if (index == 0) {
             int rotateTail = geometry.tailRotation(body.get(0), body.get(1));
-            snake.getImageViewTail().setRotate(rotateTail);
-            rotatedImage = snake.getImageViewTail().snapshot(params, null);
+            view.tail().setRotate(rotateTail);
+            rotatedImage = view.tail().snapshot(params, null);
         } else {
             Point prev = body.get(index - 1);
             Point next = (index + 1 < body.size()) ? body.get(index + 1) : snake.getHead();
             int turnCode = geometry.turnCode(prev, current, next);
             if (turnCode != 0) {
-                snake.getImageViewTurn().setRotate(90 * turnCode);
-                rotatedImage = snake.getImageViewTurn().snapshot(params, null);
+                view.turn().setRotate(90 * turnCode);
+                rotatedImage = view.turn().snapshot(params, null);
             } else {
-                snake.getImageViewBody().setRotate(snake.getBodyDir(index));
-                rotatedImage = snake.getImageViewBody().snapshot(params, null);
+                view.body().setRotate(snake.getBodyDir(index));
+                rotatedImage = view.body().snapshot(params, null);
             }
         }
 
@@ -239,10 +243,11 @@ public class GameView {
     }
 
     private void drawHead(Snake snek) {
-        snek.getImageViewHead().setRotate(snek.getSnakeDir());
+        SpriteRegistry.SnakeSprites view = sprites.spritesFor(snek);
+        view.head().setRotate(snek.getSnakeDir());
         SnapshotParameters params = new SnapshotParameters();
         params.setFill(Color.TRANSPARENT);
-        Image rotatedImage = snek.getImageViewHead().snapshot(params, null);
+        Image rotatedImage = view.head().snapshot(params, null);
         gc.drawImage(rotatedImage, (snek.getHead().x * game.getMultiplier()) * fullScale, (snek.getHead().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
     }
 }
