@@ -9,7 +9,6 @@ import com.comp2042.view.SoundManager;
 import com.comp2042.view.ViewManager;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -350,17 +349,7 @@ public class MainMenuController {
 
         gameView.makeScene(gameScene, snek, coins, obstacle, controller.getEnemySnake());
         controller.initPvpOverlayIfNeeded();
-        gamePane.getChildren().addAll(
-                gameView.getGridCanvas(),
-                gameView.getScoreLabel(),
-                gameView.getStatusBar(),
-                gameView.getLevelBannerLabel(),
-                gameView.getEndGameOverlay()
-        );
+        gameView.attachTo(gamePane);
         gamePane.setPadding(new Insets(20));
-        StackPane.setAlignment(gameView.getScoreLabel(), Pos.BOTTOM_CENTER);
-        StackPane.setAlignment(gameView.getStatusBar(), Pos.TOP_CENTER);
-        StackPane.setAlignment(gameView.getLevelBannerLabel(), Pos.CENTER);
-        StackPane.setAlignment(gameView.getEndGameOverlay(), Pos.CENTER);
     }
 }

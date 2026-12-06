@@ -5,6 +5,7 @@ import com.comp2042.model.coin.*;
 import com.comp2042.model.game.*;
 import com.comp2042.model.snake.*;
 import com.comp2042.view.GameView;
+import com.comp2042.view.HudView;
 import com.comp2042.view.SoundEffect;
 import com.comp2042.view.SoundManager;
 import javafx.animation.Animation;
@@ -29,6 +30,7 @@ public class GameController {
     private EnemySnake enemySnake;
     private List<Coin> coins;
     private final GameView gameView;
+    private final HudView hud;
     private final Game game;
     private final Stage stage;
     private final Obstacle obstacle;
@@ -83,6 +85,7 @@ public class GameController {
         this.snek = snek;
         this.coins = coins;
         this.gameView = gameView;
+        this.hud = gameView.getHud();
         this.game = game;
         this.obstacle = obstacle;
         this.levelManager = levelManager;
@@ -95,8 +98,8 @@ public class GameController {
         animation.setCycleCount(Animation.INDEFINITE);
         updateAnimationRate();
 
-        gameView.setOnRestart(this::reset);
-        gameView.setOnMainMenu(this::returnToMainMenu);
+        hud.setOnRestart(this::reset);
+        hud.setOnMainMenu(this::returnToMainMenu);
     }
 
     /**
@@ -104,8 +107,8 @@ public class GameController {
      */
     public void initPvpOverlayIfNeeded() {
         if (pvpMode) {
-            gameView.updatePvpScoreLabel(game.getScorePoints(), pvpMatch.getPlayer2Score(), PvpMatch.TARGET_SCORE);
-            gameView.showLevelBanner("PvP Race to " + PvpMatch.TARGET_SCORE + "!\nP1 (Green): Arrows | P2 (Red): WASD");
+            hud.updatePvpScoreLabel(game.getScorePoints(), pvpMatch.getPlayer2Score(), PvpMatch.TARGET_SCORE);
+            hud.showLevelBanner("PvP Race to " + PvpMatch.TARGET_SCORE + "!\nP1 (Green): Arrows | P2 (Red): WASD");
         }
     }
 
@@ -133,7 +136,7 @@ public class GameController {
 
         if (speedBoost.update(now())) {
             updateAnimationRate();
-            gameView.setBoostVisible(false);
+            hud.setBoostVisible(false);
         }
 
         if (enemySnake != null && enemySnake.getDead()) {
@@ -154,7 +157,7 @@ public class GameController {
             if (eatenCoin != null) {
                 coins.remove(eatenCoin);
                 powerCoin(eatenCoin);
-                gameView.updateScoreLabel();
+                hud.updateScoreLabel();
 
                 if (levelManager.shouldAdvance(game.getScorePoints())) {
                     SoundManager.getInstance().play(SoundEffect.LEVEL_UP);
@@ -168,7 +171,7 @@ public class GameController {
                     clearBoostState();
                     animation.stop();
                     gameView.drawGrid(coins, snek, obstacle, enemySnake);
-                    gameView.showGameWon();
+                    hud.showGameWon();
                     return;
                 }
 
@@ -195,10 +198,10 @@ public class GameController {
             SoundManager.getInstance().play(SoundEffect.GAME_OVER);
             clearBoostState();
             animation.stop();
-            gameView.showGameOver();
+            hud.showGameOver();
         }
 
-        gameView.updateScoreLabel();
+        hud.updateScoreLabel();
     }
 
     private void updateEnemySnake() {
@@ -265,7 +268,7 @@ public class GameController {
 
         if (result == PvpMatch.Result.ONGOING) {
             gameView.drawGrid(coins, snek, obstacle, enemySnake);
-            gameView.updatePvpScoreLabel(game.getScorePoints(), pvpMatch.getPlayer2Score(), PvpMatch.TARGET_SCORE);
+            hud.updatePvpScoreLabel(game.getScorePoints(), pvpMatch.getPlayer2Score(), PvpMatch.TARGET_SCORE);
         } else {
             finishPvpMatch(result);
         }
@@ -285,8 +288,8 @@ public class GameController {
         clearBoostState();
         animation.stop();
         gameView.drawGrid(coins, snek, obstacle, enemySnake);
-        gameView.updatePvpScoreLabel(game.getScorePoints(), player2Score, PvpMatch.TARGET_SCORE);
-        gameView.showCustomEndGame(title, "P1: " + game.getScorePoints() + " | P2: " + player2Score, hasWinner);
+        hud.updatePvpScoreLabel(game.getScorePoints(), player2Score, PvpMatch.TARGET_SCORE);
+        hud.showCustomEndGame(title, "P1: " + game.getScorePoints() + " | P2: " + player2Score, hasWinner);
     }
 
     private Direction mapArrowKey(KeyCode code) {
@@ -326,13 +329,13 @@ public class GameController {
             if (!snek.getDead() && !gameWon) {
                 Direction p1Dir = mapArrowKey(event.getCode());
                 if (p1Dir != null) {
-                    gameView.hideLevelBanner();
+                    hud.hideLevelBanner();
                     animation.play();
                     movementStrategy.requestDirection(p1Dir);
                 }
                 Direction p2Dir = mapWasdKey(event.getCode());
                 if (p2Dir != null) {
-                    gameView.hideLevelBanner();
+                    hud.hideLevelBanner();
                     animation.play();
                     p2MovementStrategy.requestDirection(p2Dir);
                 }
@@ -340,7 +343,7 @@ public class GameController {
         } else {
             Direction requestedDirection = keyBindings.toDirection(event.getCode());
             if (requestedDirection != null && !snek.getDead() && !gameWon) {
-                gameView.hideLevelBanner();
+                hud.hideLevelBanner();
                 animation.play();
                 movementStrategy.requestDirection(requestedDirection);
             }
@@ -352,7 +355,7 @@ public class GameController {
                 if (speedBoost.tryActivate(snek, now())) {
                     SoundManager.getInstance().play(SoundEffect.BOOST);
                     updateAnimationRate();
-                    gameView.setBoostVisible(true);
+                    hud.setBoostVisible(true);
                     gameView.drawGrid(coins, snek, obstacle, enemySnake);
                 }
             }
@@ -360,7 +363,7 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.M)) {
             SoundManager.getInstance().toggleMute();
-            gameView.setMutedVisible(SoundManager.getInstance().isMuted());
+            hud.setMutedVisible(SoundManager.getInstance().isMuted());
         }
 
         if (event.getCode().equals(KeyCode.P) && !snek.getDead() && !gameWon) {
@@ -415,8 +418,8 @@ public class GameController {
     private void clearBoostState() {
         speedBoost.reset();
         coinSpeedBonus = 0;
-        gameView.setBoostVisible(false);
-        gameView.setCoinEffect(null);
+        hud.setBoostVisible(false);
+        hud.setCoinEffect(null);
     }
 
     private void syncEnemyForCurrentLevel() {
@@ -452,9 +455,9 @@ public class GameController {
         movementStrategy.reset();
         updateAnimationRate();
 
-        gameView.updateScoreLabel();
+        hud.updateScoreLabel();
         gameView.drawGrid(coins, snek, obstacle, enemySnake);
-        gameView.showLevelBanner(levelManager.getCurrentLevel().getName() + "\nPress a move key to start");
+        hud.showLevelBanner(levelManager.getCurrentLevel().getName() + "\nPress a move key to start");
     }
 
     private void reset() {
@@ -477,12 +480,12 @@ public class GameController {
 
         updateAnimationRate();
         movementStrategy.reset();
-        gameView.hideEndGameOverlay();
-        gameView.hideLevelBanner();
+        hud.hideEndGameOverlay();
+        hud.hideLevelBanner();
         if (pvpMode) {
             initPvpOverlayIfNeeded();
         } else {
-            gameView.updateScoreLabel();
+            hud.updateScoreLabel();
         }
         gameView.drawGrid(coins, snek, obstacle, enemySnake);
     }
@@ -497,7 +500,7 @@ public class GameController {
         snek.ignoreBorders(false);
         eatenCoin.applyEffect(game, snek, obstacle);
         coinSpeedBonus = eatenCoin.getSpeedBonus();
-        gameView.setCoinEffect(eatenCoin.getEffectLabel());
+        hud.setCoinEffect(eatenCoin.getEffectLabel());
         updateAnimationRate();
     }
 
