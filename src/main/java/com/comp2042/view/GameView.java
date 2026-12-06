@@ -5,7 +5,6 @@ import com.comp2042.model.game.Game;
 import com.comp2042.model.game.LevelConfig;
 import com.comp2042.model.game.LevelManager;
 import com.comp2042.model.game.Obstacle;
-import com.comp2042.model.snake.Direction;
 import com.comp2042.model.snake.EnemySnake;
 import com.comp2042.model.snake.Snake;
 import javafx.geometry.Insets;
@@ -55,6 +54,7 @@ public class GameView {
 
     private final Game game;
     private final LevelManager levelManager;
+    private final SnakeSegmentGeometry geometry;
     private double initX;
     private double initY;
     private double fullScale = 1;
@@ -70,6 +70,7 @@ public class GameView {
     public GameView(Game game, LevelManager levelManager) {
         this.game = game;
         this.levelManager = levelManager;
+        this.geometry = new SnakeSegmentGeometry(game.getWidth(), game.getHeight());
     }
 
     /**
@@ -325,13 +326,13 @@ public class GameView {
             snake.getImageViewTail().setRotate(snake.getSnakeDir());
             rotatedImage = snake.getImageViewTail().snapshot(params, null);
         } else if (index == 0) {
-            int rotateTail = computeTailRotation(body.get(0), body.get(1));
+            int rotateTail = geometry.tailRotation(body.get(0), body.get(1));
             snake.getImageViewTail().setRotate(rotateTail);
             rotatedImage = snake.getImageViewTail().snapshot(params, null);
         } else {
             Point prev = body.get(index - 1);
             Point next = (index + 1 < body.size()) ? body.get(index + 1) : snake.getHead();
-            int turnCode = computeTurnCode(prev, current, next);
+            int turnCode = geometry.turnCode(prev, current, next);
             if (turnCode != 0) {
                 snake.getImageViewTurn().setRotate(90 * turnCode);
                 rotatedImage = snake.getImageViewTurn().snapshot(params, null);
@@ -344,54 +345,6 @@ public class GameView {
         gc.drawImage(rotatedImage, (current.x * game.getMultiplier()) * fullScale,
                 (current.y * game.getMultiplier()) * fullScale,
                 game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
-    }
-
-    private int computeTailRotation(Point tail, Point next) {
-        Direction dir = directionBetween(tail, next);
-        return dir != null ? dir.getRotationAngle() : 90;
-    }
-
-    private int computeTurnCode(Point prev, Point curr, Point next) {
-        Direction fromDir = directionBetween(prev, curr);
-        Direction toDir = directionBetween(curr, next);
-        if (fromDir == null || toDir == null || fromDir == toDir) {
-            return 0;
-        }
-        if ((fromDir == Direction.LEFT && toDir == Direction.UP) || (fromDir == Direction.DOWN && toDir == Direction.RIGHT)) {
-            return 2;
-        } else if ((fromDir == Direction.LEFT && toDir == Direction.DOWN) || (fromDir == Direction.UP && toDir == Direction.RIGHT)) {
-            return 3;
-        } else if ((fromDir == Direction.RIGHT && toDir == Direction.UP) || (fromDir == Direction.DOWN && toDir == Direction.LEFT)) {
-            return 1;
-        } else if ((fromDir == Direction.UP && toDir == Direction.LEFT) || (fromDir == Direction.RIGHT && toDir == Direction.DOWN)) {
-            return 4;
-        }
-        return 0;
-    }
-
-    private Direction directionBetween(Point from, Point to) {
-        int dx = to.x - from.x;
-        int dy = to.y - from.y;
-        if (dx == game.getWidth() - 1) {
-            dx = -1;
-        } else if (dx == -(game.getWidth() - 1)) {
-            dx = 1;
-        }
-        if (dy == game.getHeight() - 1) {
-            dy = -1;
-        } else if (dy == -(game.getHeight() - 1)) {
-            dy = 1;
-        }
-        if (dx == 0 && dy == -1) {
-            return Direction.UP;
-        } else if (dx == 0 && dy == 1) {
-            return Direction.DOWN;
-        } else if (dx == -1 && dy == 0) {
-            return Direction.LEFT;
-        } else if (dx == 1 && dy == 0) {
-            return Direction.RIGHT;
-        }
-        return null;
     }
 
     private void drawHead(Snake snek) {
