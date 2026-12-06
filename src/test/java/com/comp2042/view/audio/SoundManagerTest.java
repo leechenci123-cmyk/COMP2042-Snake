@@ -1,4 +1,4 @@
-package com.comp2042.view;
+package com.comp2042.view.audio;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

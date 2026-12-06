@@ -4,7 +4,7 @@ package com.comp2042.model.coin;
  * Identifies the kind of a {@link Coin} without any rendering details.
  * <p>
  * The model only reports which type a coin is; the view decides which sprite to draw for it
- * (see {@code com.comp2042.view.SpriteRegistry}). This keeps the model free of JavaFX images.
+ * (see {@code com.comp2042.view.game.SpriteRegistry}). This keeps the model free of JavaFX images.
  */
 public enum CoinType {
     /** Standard red coin worth 5 points. */

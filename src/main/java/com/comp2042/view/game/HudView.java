@@ -1,8 +1,9 @@
-package com.comp2042.view;
+package com.comp2042.view.game;
 
 import com.comp2042.model.game.Game;
 import com.comp2042.model.game.LevelConfig;
 import com.comp2042.model.game.LevelManager;
+import com.comp2042.view.audio.SoundManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
