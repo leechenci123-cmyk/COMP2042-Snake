@@ -3,7 +3,6 @@ package com.comp2042.model.coin;
 import com.comp2042.model.game.Game;
 import com.comp2042.model.game.Obstacle;
 import com.comp2042.model.snake.Snake;
-import javafx.scene.image.Image;
 
 import java.awt.*;
 import java.util.Random;
@@ -16,7 +15,6 @@ import java.util.Random;
  */
 public class Coin {
     private Point pos;
-    private Image image = new Image("resources/views/res/redcoin.png");
 
     /**
      * Returns the temporary speed bonus granted by collecting this coin.
@@ -113,11 +111,11 @@ public class Coin {
     }
 
     /**
-     * Returns the sprite image used to render this coin.
+     * Returns which kind of coin this is, so the view can choose the matching sprite.
      *
-     * @return coin sprite {@link Image}
+     * @return {@link CoinType#NORMAL} for a standard coin
      */
-    public Image getImage() {
-        return image;
+    public CoinType getType() {
+        return CoinType.NORMAL;
     }
 }

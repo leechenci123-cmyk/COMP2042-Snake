@@ -3,7 +3,6 @@ package com.comp2042.model.game;
 import com.comp2042.model.coin.Coin;
 import com.comp2042.model.coin.SilverCoin;
 import com.comp2042.model.snake.Snake;
-import javafx.scene.paint.Color;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -15,7 +14,6 @@ import java.util.Random;
  * and bounded random obstacle generation triggered by {@link SilverCoin}.
  */
 public class Obstacle {
-    private Color color = Color.BLACK;
     private ArrayList<Point> obstacles = new ArrayList<>();
     private int x;
     private int y;
@@ -78,14 +76,6 @@ public class Obstacle {
         }
     }
 
-    /**
-     * Returns the fill color used when rendering obstacles.
-     *
-     * @return obstacle {@link Color}
-     */
-    public Color getColor() {
-        return color;
-    }
 
     /**
      * Returns the list of active obstacle grid coordinates.

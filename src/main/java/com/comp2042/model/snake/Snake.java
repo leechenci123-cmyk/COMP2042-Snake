@@ -3,8 +3,6 @@ package com.comp2042.model.snake;
 import com.comp2042.model.coin.BlueCoin;
 import com.comp2042.model.coin.Coin;
 import com.comp2042.model.game.Obstacle;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -12,7 +10,7 @@ import java.util.List;
 
 /**
  * Core snake model managing head/body grid coordinates, border wrap-around,
- * collision detection, coin consumption, tail shrinking, and sprite views.
+ * collision detection, coin consumption and tail shrinking (no rendering data).
  */
 public class Snake {
     private boolean dead = false;
@@ -23,14 +21,6 @@ public class Snake {
     private boolean ignoreBorders = false;
     private boolean noBorder;
     private Obstacle obstacle;
-    private Image imgInputHead = new Image("resources/views/res/snakehead.png");
-    private ImageView imageHead = new ImageView(imgInputHead);
-    private Image imgInputBody = new Image("resources/views/res/snakebody.png");
-    private ImageView imageBody = new ImageView(imgInputBody);
-    private Image imgInputTurn = new Image("resources/views/res/snaketurnleft.png");
-    private ImageView imageTurn = new ImageView(imgInputTurn);
-    private Image imgInputTail = new Image("resources/views/res/snaketail.png");
-    private ImageView imageTail = new ImageView(imgInputTail);
     private int snakeDir = 270;
     private Direction currentDirection = Direction.LEFT;
 
@@ -282,6 +272,16 @@ public class Snake {
     }
 
     /**
+     * Indicates whether this is the rival snake (Level 2 AI or PvP Player 2).
+     * The view uses this to pick the red sprite set; the model itself stores no images.
+     *
+     * @return {@code false} for the player snake
+     */
+    public boolean isRival() {
+        return false;
+    }
+
+    /**
      * Marks the snake as dead.
      */
     public void kill() {
@@ -307,32 +307,8 @@ public class Snake {
         ignoreBorders = ign;
     }
 
-    /**
-     * Returns the {@link ImageView} used to render the snake head sprite.
-     *
-     * @return head sprite view
-     */
-    public ImageView getImageViewHead() {
-        return imageHead;
-    }
 
-    /**
-     * Returns the {@link ImageView} used to render straight body segments.
-     *
-     * @return body sprite view
-     */
-    public ImageView getImageViewBody() {
-        return imageBody;
-    }
 
-    /**
-     * Returns the {@link ImageView} used to render corner turn segments.
-     *
-     * @return turn sprite view
-     */
-    public ImageView getImageViewTurn() {
-        return imageTurn;
-    }
 
     /**
      * Returns the current head rotation angle in degrees.
@@ -343,12 +319,4 @@ public class Snake {
         return snakeDir;
     }
 
-    /**
-     * Returns the {@link ImageView} used to render the tail segment.
-     *
-     * @return tail sprite view
-     */
-    public ImageView getImageViewTail() {
-        return imageTail;
-    }
 }

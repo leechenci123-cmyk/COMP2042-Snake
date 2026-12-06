@@ -2,14 +2,12 @@ package com.comp2042.model.coin;
 
 import com.comp2042.model.game.Obstacle;
 import com.comp2042.model.snake.Snake;
-import javafx.scene.image.Image;
 
 /**
  * High-value power-up coin that awards 15 points instead of the standard 5.
  */
 public class GoldCoin extends Coin {
 
-    private Image image = new Image("resources/views/res/goldcoin.png");
 
     /**
      * Spawns a gold coin avoiding the player snake and obstacles.
@@ -37,8 +35,8 @@ public class GoldCoin extends Coin {
     }
 
     @Override
-    public Image getImage() {
-        return image;
+    public CoinType getType() {
+        return CoinType.GOLD;
     }
 
     /**

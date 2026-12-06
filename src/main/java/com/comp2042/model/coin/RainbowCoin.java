@@ -2,13 +2,11 @@ package com.comp2042.model.coin;
 
 import com.comp2042.model.game.Obstacle;
 import com.comp2042.model.snake.Snake;
-import javafx.scene.image.Image;
 
 /**
  * Power-up coin that grants a temporary speed bonus until the next coin is collected.
  */
 public class RainbowCoin extends Coin {
-    private Image image = new Image("resources/views/res/rainbowcoin.png");
 
     /**
      * Spawns a rainbow coin avoiding the player snake and obstacles.
@@ -52,7 +50,7 @@ public class RainbowCoin extends Coin {
     }
 
     @Override
-    public Image getImage() {
-        return image;
+    public CoinType getType() {
+        return CoinType.RAINBOW;
     }
 }

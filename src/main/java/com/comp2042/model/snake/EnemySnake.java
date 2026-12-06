@@ -2,7 +2,6 @@ package com.comp2042.model.snake;
 
 import com.comp2042.model.coin.Coin;
 import com.comp2042.model.game.Obstacle;
-import javafx.scene.effect.ColorAdjust;
 
 import java.awt.Point;
 import java.util.ArrayList;
@@ -11,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Red-tinted rival snake subclass extending {@link Snake}.
+ * Rival snake subclass extending {@link Snake} (drawn red by the view because {@link #isRival()} is true).
  * Serves as the AI opponent on Level 2 (dropping coins on death and respawning safely after 5 seconds)
  * and is reused as Player 2 in local PvP mode via {@link PlayerMovementStrategy}.
  */
@@ -25,7 +24,7 @@ public class EnemySnake extends Snake {
     private long respawnAtMillis = 0L;
 
     /**
-     * Constructs an enemy snake with a custom starting layout, direction, and red sprite tint.
+     * Constructs an enemy snake with a custom starting layout and direction.
      *
      * @param width          board width in cells
      * @param height         board height in cells
@@ -38,17 +37,16 @@ public class EnemySnake extends Snake {
                       Direction startDirection, Obstacle obstacle) {
         super(width, height, startHead, startBody, false, obstacle);
         setCurrentDirection(startDirection);
-        applyEnemySpriteTint();
     }
 
-    private void applyEnemySpriteTint() {
-        ColorAdjust tint = new ColorAdjust();
-        tint.setHue(-0.68);
-        tint.setSaturation(0.25);
-        getImageViewHead().setEffect(tint);
-        getImageViewBody().setEffect(tint);
-        getImageViewTurn().setEffect(tint);
-        getImageViewTail().setEffect(tint);
+    /**
+     * Marks this snake as the rival so the view draws it with the red sprite set.
+     *
+     * @return always {@code true}
+     */
+    @Override
+    public boolean isRival() {
+        return true;
     }
 
     /**
