@@ -22,7 +22,7 @@ cd CW2026
 # Set JAVA_HOME if not already configured globally, e.g.:
 # $env:JAVA_HOME = "C:\Program Files\Java\jdk-25"
 
-# 1. Compile and run the JUnit 5 test suite (46 tests)
+# 1. Compile and run the JUnit 5 test suite (47 tests)
 .\mvnw.cmd test
 
 # 2. Launch the JavaFX Snake application
@@ -73,7 +73,7 @@ cd CW2026
   - **Factory Pattern + Polymorphism (OCP):** `CoinFactory` encapsulates coin instantiation (with deterministic `roll` overloads for testing); `Coin` subclasses (`GoldCoin`, `BlueCoin`, `RainbowCoin`, `SilverCoin`) polymorphically implement `applyEffect()`, `getSpeedBonus()`, and `getEffectLabel()`.
   - **Strategy Pattern:** `MovementStrategy` decouples movement decisions from `GameController`, enabling `PlayerMovementStrategy` (Player 1 and PvP Player 2) and `GreedyCoinStrategy` (Level 2 rival AI) to be swapped cleanly.
   - **Singleton Pattern:** `SoundManager` provides centralized audio playback and global mute control while reusing the bundled `coinSound.wav` via `SoundEffect` pitch/volume presets.
-- **Automated Unit Tests:** 46 meaningful JUnit 5 tests across 11 test classes covering core models, factory/polymorphism, movement strategies, level progression, speed boost boundaries, AI spawning/drops/respawn, key bindings, collision edge cases, and audio muting.
+- **Automated Unit Tests:** 47 meaningful JUnit 5 tests across 11 test classes covering core models, factory/polymorphism, movement strategies, level progression, speed boost boundaries, AI spawning/drops/respawn, key bindings, collision edge cases, and audio muting.
 
 ### 2. New Gameplay Features & Extensions
 - **Two Playable Levels & Menu Selector (`LevelConfig`, `LevelManager`):**
@@ -91,7 +91,7 @@ cd CW2026
 
 ## Implemented but Not Working Properly
 
-No known issues remain; all **46/46 JUnit 5 tests pass**. An earlier version had one timing issue: the boost and respawn timers kept running during a pause. It has been fixed (see Bug Fixes above and Unexpected Problem 6).
+No known issues remain; all **47/47 JUnit 5 tests pass**. An earlier version had one timing issue: the boost and respawn timers kept running during a pause. It has been fixed (see Bug Fixes above and Unexpected Problem 6).
 
 ---
 
@@ -134,7 +134,7 @@ No known issues remain; all **46/46 JUnit 5 tests pass**. An earlier version had
 | `PlayerMovementStrategyTest` | `com.comp2042.model.snake.PlayerMovementStrategyTest` | Valid turns, anti-reversal, same-tick locking, default reset, and custom P2 initial direction (5 tests). |
 | `LevelManagerTest` | `com.comp2042.model.game.LevelManagerTest` | Level 1 advancement, Level 2 win, direct Level 2 start/reset, invalid level validation, and fixed obstacles (5 tests). |
 | `SpeedBoostTest` | `com.comp2042.model.game.SpeedBoostTest` | Length boundary (`<= 2` vs `>= 3`), tail cost, double-activation lock, and 3-second expiry/reset (4 tests). |
-| `EnemySnakeTest` | `com.comp2042.model.snake.EnemySnakeTest` | Greedy AI targeting/avoidance/no-reversal, death drops & 5s respawn, safe spawn, and PvP length-2 spawn (6 tests). |
+| `EnemySnakeTest` | `com.comp2042.model.snake.EnemySnakeTest` | Greedy AI targeting/avoidance/no-reversal, death drops & 5s respawn, safe spawn, PvP length-2 spawn, and correct heading for any snake type (7 tests). |
 | `KeyBindingsTest` | `com.comp2042.model.game.KeyBindingsTest` | Default bindings, WASD preset, custom rebinding, duplicate/reserved-key rejection, and `Difficulty` config (6 tests). |
 | `SnakeMovementTest` | `com.comp2042.model.snake.SnakeMovementTest` | Wall/obstacle non-overlap collisions, impact facing direction, and wrap-around into obstacle (3 tests). |
 | `SoundManagerTest` | `com.comp2042.view.SoundManagerTest` | Singleton identity, mute toggling, and safe playback when muted or given `null` (3 tests). |
