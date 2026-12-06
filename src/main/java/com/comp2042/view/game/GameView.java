@@ -1,4 +1,4 @@
-package com.comp2042.view;
+package com.comp2042.view.game;
 
 import com.comp2042.model.coin.Coin;
 import com.comp2042.model.game.Game;

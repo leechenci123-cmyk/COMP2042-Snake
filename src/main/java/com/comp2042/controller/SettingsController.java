@@ -2,7 +2,7 @@ package com.comp2042.controller;
 
 import com.comp2042.model.game.Difficulty;
 import com.comp2042.model.game.KeyBindings;
-import com.comp2042.view.SoundManager;
+import com.comp2042.view.audio.SoundManager;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;

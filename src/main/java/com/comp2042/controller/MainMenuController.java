@@ -4,7 +4,7 @@ import com.comp2042.Main;
 import com.comp2042.model.coin.*;
 import com.comp2042.model.game.*;
 import com.comp2042.model.snake.*;
-import com.comp2042.view.GameView;
+import com.comp2042.view.game.GameView;
 import com.comp2042.view.ViewManager;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;

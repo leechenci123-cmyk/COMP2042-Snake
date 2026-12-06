@@ -1,4 +1,4 @@
-package com.comp2042.view;
+package com.comp2042.view.audio;
 
 /**
  * Sound effect presets defining playback pitch ({@code rate}) and volume
