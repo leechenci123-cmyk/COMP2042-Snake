@@ -32,6 +32,7 @@ public class Snake {
     private Image imgInputTail = new Image("resources/views/res/snaketail.png");
     private ImageView imageTail = new ImageView(imgInputTail);
     private int snakeDir = 270;
+    private Direction currentDirection = Direction.LEFT;
 
     /**
      * Spawns a standard 2-segment player snake near the center of the board facing left.
@@ -88,12 +89,26 @@ public class Snake {
     }
 
     /**
-     * Sets the head sprite rotation angle in degrees.
+     * Returns the direction this snake last moved in (or its starting direction before its first move).
+     * Movement strategies use it to avoid choosing an illegal 180-degree reversal.
      *
-     * @param angle rotation angle in degrees
+     * @return current travel {@link Direction}
      */
-    protected void setSnakeDir(int angle) {
-        this.snakeDir = angle;
+    public Direction getCurrentDirection() {
+        return currentDirection;
+    }
+
+    /**
+     * Sets the travel direction and the matching head sprite rotation, used when a
+     * subclass spawns or respawns the snake with a custom heading.
+     *
+     * @param dir new travel direction; ignored if {@code null}
+     */
+    protected void setCurrentDirection(Direction dir) {
+        if (dir != null) {
+            this.currentDirection = dir;
+            this.snakeDir = dir.getRotationAngle();
+        }
     }
 
     /**
@@ -121,6 +136,7 @@ public class Snake {
      * @param dir the {@link Direction} to move
      */
     public void move(Direction dir) {
+        currentDirection = dir;
         snakeDir = dir.getRotationAngle();
         Point nextHead = new Point(head.x + dir.getDx(), head.y + dir.getDy());
         boolean outOfBounds = isOutOfBounds(nextHead);
